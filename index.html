@@ -2,96 +2,503 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Каталог 3D-изделий</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --danger: #ef4444;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
+            --bg: #090612;
+            --surface: #130d24;
+            --surface-2: #1c1336;
+            --neon: #a855f7;
+            --neon-bright: #c084fc;
+            --neon-glow: rgba(168, 85, 247, 0.45);
+            --pink: #ec4899;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(168, 85, 247, 0.25);
+            --danger: #f43f5e;
         }
-        * { box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
-        
-        header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .header-inner { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .logo { font-size: 20px; font-weight: 700; }
-        .user-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; flex-wrap: wrap; }
-        .badge-admin { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
-        .badge-id { background: #f1f5f9; color: var(--muted); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            background: radial-gradient(circle at top center, #1b1035 0%, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
 
-        button { padding: 9px 16px; font-size: 14px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-        .btn-outline:hover { background: #f8fafc; }
-        .btn-danger { background: #fee2e2; color: var(--danger); width: 100%; margin-top: 10px; }
-        .btn-danger:hover { background: #fecaca; }
+        /* Шапка */
+        header {
+            background: rgba(19, 13, 36, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        .header-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #e879f9, #a855f7, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+            letter-spacing: 0.3px;
+        }
 
-        input, textarea { width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-family: inherit; }
-        input:focus, textarea:focus { border-color: var(--primary); }
+        /* Фиолетовые неоновые вкладки навигации */
+        .nav-tabs {
+            max-width: 1080px;
+            margin: 18px auto 0;
+            padding: 0 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav-tab {
+            flex: 1;
+            min-width: 120px;
+            max-width: 220px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-tab:hover {
+            border-color: var(--neon);
+            color: var(--text);
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, #7e22ce, #a855f7);
+            color: #ffffff;
+            border-color: #d8b4fe;
+            box-shadow: 0 0 18px var(--neon-glow);
+        }
 
-        .container { max-width: 1040px; margin: 24px auto; padding: 0 16px; }
+        /* Кнопки и инпуты */
+        button {
+            padding: 10px 16px;
+            font-size: 14px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .btn-neon {
+            background: linear-gradient(135deg, #9333ea, #c026d3);
+            color: white;
+            box-shadow: 0 0 15px var(--neon-glow);
+        }
+        .btn-neon:hover {
+            box-shadow: 0 0 24px rgba(192, 38, 211, 0.7);
+            transform: translateY(-1px);
+        }
+        .btn-neon:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-outline {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid var(--border);
+            color: var(--neon-bright);
+        }
+        .btn-outline:hover {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--neon);
+        }
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            color: #fb7185;
+            width: 100%;
+            margin-top: 12px;
+        }
+        .btn-danger:hover {
+            background: rgba(244, 63, 94, 0.28);
+        }
 
-        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
-        .modal { background: var(--card); width: 100%; max-width: 390px; padding: 24px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); }
-        .tabs { display: flex; gap: 6px; margin-bottom: 16px; background: var(--bg); padding: 4px; border-radius: 10px; }
-        .tab { flex: 1; padding: 8px; text-align: center; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
-        .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 15px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--neon-bright);
+            box-shadow: 0 0 12px var(--neon-glow);
+        }
+        input::placeholder, textarea::placeholder { color: #64748b; }
+
+        .container { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
+
+        /* Экран закрытого доступа для гостей */
+        .locked-box {
+            max-width: 440px;
+            margin: 40px auto;
+            background: var(--surface);
+            border: 1px solid var(--neon);
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(168, 85, 247, 0.25);
+        }
+        .lock-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid var(--neon);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 0 20px var(--neon-glow);
+        }
+
+        /* Панель админа */
+        .panel-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.12);
+        }
+        .panel-title {
+            margin: 0 0 14px;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--neon-bright);
+        }
         .form-group { display: flex; flex-direction: column; gap: 12px; }
-
-        .admin-card { display: none; background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 24px; border: 1px solid var(--border); }
-        .admin-card h2 { margin: 0 0 14px; font-size: 17px; }
         .admin-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
-        @media (max-width: 600px) { .admin-grid { grid-template-columns: 1fr; } }
 
+        /* Поиск */
         .search-bar { margin-bottom: 20px; }
-        .search-bar input { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 18px; }
-        .card { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
-        .card-img { width: 100%; height: 185px; object-fit: cover; background: #e2e8f0; display: block; }
-        .no-img { width: 100%; height: 185px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
+        /* Карточки товаров */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 18px;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--neon);
+            box-shadow: 0 0 22px rgba(168, 85, 247, 0.28);
+        }
+        .card-img { width: 100%; height: 190px; object-fit: cover; background: #1e1538; display: block; }
+        .no-img {
+            width: 100%;
+            height: 190px;
+            background: linear-gradient(135deg, #1a1133, #27194a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
         .card-body { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
-        .card-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
-        .card-desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+        .card-title { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: #ffffff; }
+        .card-desc { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
 
-        .qty-row { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); }
-        .qty-label { font-size: 13px; color: var(--muted); font-weight: 500; }
-        .qty-val { font-weight: 700; font-size: 15px; color: var(--text); }
-        .qty-controls { display: flex; align-items: center; gap: 8px; }
-        .qty-btn { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--border); border-radius: 6px; font-size: 16px; color: var(--text); }
-        .qty-btn:hover { background: #e2e8f0; }
+        /* Счетчик количества */
+        .qty-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface-2);
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .qty-label { font-size: 13px; color: var(--muted); }
+        .qty-val { font-weight: 700; font-size: 15px; color: var(--neon-bright); text-shadow: 0 0 8px var(--neon-glow); }
+        .qty-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(168, 85, 247, 0.18);
+            border: 1px solid var(--neon);
+            border-radius: 8px;
+            font-size: 18px;
+            color: #ffffff;
+        }
+        .qty-btn:hover { background: var(--neon); box-shadow: 0 0 12px var(--neon-glow); }
+
+        /* Профиль */
+        .profile-card {
+            max-width: 480px;
+            margin: 10px auto;
+            background: var(--surface);
+            border: 1px solid var(--neon);
+            border-radius: 20px;
+            padding: 28px 22px;
+            box-shadow: 0 0 35px rgba(168, 85, 247, 0.22);
+            text-align: center;
+        }
+        .id-circle {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7e22ce, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 0 25px var(--neon-glow);
+            border: 2px solid #f0abfc;
+        }
+        .profile-email { font-size: 17px; font-weight: 700; margin-bottom: 8px; word-break: break-all; }
+        .role-pill {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid var(--neon);
+            color: #e879f9;
+            margin-bottom: 18px;
+        }
+        .profile-info-box {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            text-align: left;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .info-line { display: flex; justify-content: space-between; }
+        .info-line span:first-child { color: var(--muted); }
+        .info-line span:last-child { font-weight: 700; color: var(--text); }
+
+        /* Аналитика и отчеты (для админа) */
+        .stats-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+        .filter-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .filter-btn.active {
+            background: var(--neon);
+            color: white;
+            border-color: #e879f9;
+            box-shadow: 0 0 12px var(--neon-glow);
+        }
+        .custom-dates {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .custom-dates input { width: auto; padding: 8px 12px; font-size: 13px; }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .kpi-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+        .kpi-num {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--neon-bright);
+            text-shadow: 0 0 12px var(--neon-glow);
+            margin-bottom: 4px;
+        }
+        .kpi-label { font-size: 12px; color: var(--muted); }
+        .table-wrap {
+            overflow-x: auto;
+            background: var(--surface-2);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+        th, td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.15);
+        }
+        th { color: var(--neon-bright); font-weight: 700; background: rgba(168, 85, 247, 0.08); }
+        tr:last-child td { border-bottom: none; }
+        .badge-count {
+            background: rgba(236, 72, 153, 0.2);
+            border: 1px solid var(--pink);
+            color: #f472b6;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        /* Модальное окно */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 3, 12, 0.8);
+            backdrop-filter: blur(6px);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--neon);
+            width: 100%;
+            max-width: 390px;
+            padding: 24px;
+            border-radius: 18px;
+            box-shadow: 0 0 35px rgba(168, 85, 247, 0.35);
+        }
+        .modal-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+            background: var(--surface-2);
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .m-tab {
+            flex: 1;
+            padding: 9px;
+            text-align: center;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--muted);
+            transition: 0.2s;
+        }
+        .m-tab.active {
+            background: linear-gradient(135deg, #9333ea, #c026d3);
+            color: white;
+            box-shadow: 0 0 12px var(--neon-glow);
+        }
+
+        /* Адаптация под телефоны */
+        @media (max-width: 600px) {
+            .admin-grid { grid-template-columns: 1fr; }
+            .grid { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .nav-tab { max-width: none; padding: 11px 8px; font-size: 13px; }
+            .logo { font-size: 18px; }
+            button { padding: 10px 14px; }
+        }
     </style>
 </head>
 <body>
 
     <header>
         <div class="header-inner">
-            <div class="logo">Каталог 3D-изделий</div>
-            <div class="user-bar" id="userBar">
-                <button class="btn-primary" onclick="openModal()">Войти / Регистрация</button>
+            <div class="logo">3D PRINT STUDIO</div>
+            <div id="headerRight">
+                <button class="btn-neon" onclick="openModal()">Войти / Регистрация</button>
             </div>
         </div>
     </header>
 
-    <div class="container">
-        <div class="admin-card" id="adminPanel">
-            <h2>Добавить новую модель</h2>
+    <!-- Неоновые фиолетовые вкладки (показываются только после входа) -->
+    <div class="nav-tabs" id="navTabs" style="display: none;">
+        <div class="nav-tab active" id="tabCatalog" onclick="switchPage('catalog')">Каталог моделей</div>
+        <div class="nav-tab" id="tabProfile" onclick="switchPage('profile')">Мой профиль</div>
+        <div class="nav-tab" id="tabStats" style="display: none;" onclick="switchPage('stats')">Отчёт посещений</div>
+    </div>
+
+    <!-- Заглушка для незарегистрированных гостей -->
+    <div class="container" id="lockedScreen">
+        <div class="locked-box">
+            <div class="lock-icon">🔒</div>
+            <h2 style="margin: 0 0 10px; font-size: 21px;">Закрытый каталог</h2>
+            <p style="margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.5;">
+                Просмотр списка 3D-изделий доступен только зарегистрированным участникам. Войдите в аккаунт или зарегистрируйтесь по почте.
+            </p>
+            <button class="btn-neon" style="width: 100%; padding: 12px;" onclick="openModal()">Войти или зарегистрироваться</button>
+        </div>
+    </div>
+
+    <!-- Страница 1: Каталог (только для авторизованных) -->
+    <div class="container" id="pageCatalog" style="display: none;">
+        <div class="panel-box" id="adminPanel" style="display: none;">
+            <div class="panel-title">+ Добавить новую 3D-модель</div>
             <div class="form-group">
                 <div class="admin-grid">
                     <input type="text" id="title" placeholder="Название детали / модели" required>
-                    <input type="number" id="qty" placeholder="Количество (шт.)" value="1" min="0">
+                    <input type="number" id="qty" placeholder="Кол-во (шт.)" value="1" min="0">
                 </div>
-                <textarea id="desc" rows="2" placeholder="Описание (пластик, цвет, цена или заметки...)"></textarea>
+                <textarea id="desc" rows="2" placeholder="Описание (пластик, цвет, заметки...)"></textarea>
                 <input type="file" id="photo" accept="image/*">
-                <button class="btn-primary" id="saveBtn" onclick="addItem()">Добавить в каталог</button>
+                <button class="btn-neon" id="saveBtn" onclick="addItem()">Добавить в каталог</button>
             </div>
         </div>
 
@@ -102,24 +509,98 @@
         <div class="grid" id="list">Загрузка каталога...</div>
     </div>
 
+    <!-- Страница 2: Профиль -->
+    <div class="container" id="pageProfile" style="display: none;">
+        <div id="profileContent"></div>
+    </div>
+
+    <!-- Страница 3: Отчёт посещений (только для владельца) -->
+    <div class="container" id="pageStats" style="display: none;">
+        <div class="panel-box">
+            <div class="panel-title">Статистика посещений сайта</div>
+            <div class="stats-filters">
+                <button class="filter-btn active" id="fAll" onclick="setPeriod('all')">За всё время</button>
+                <button class="filter-btn" id="fToday" onclick="setPeriod('today')">За сегодня</button>
+                <button class="filter-btn" id="fWeek" onclick="setPeriod('week')">За 7 дней</button>
+                <button class="filter-btn" id="fMonth" onclick="setPeriod('month')">За 30 дней</button>
+                <button class="filter-btn" id="fCustom" onclick="setPeriod('custom')">Выбрать даты</button>
+            </div>
+
+            <div class="custom-dates" id="customDateBox" style="display: none;">
+                <span style="font-size: 13px; color: var(--muted);">С:</span>
+                <input type="date" id="dateFrom" onchange="renderStats()">
+                <span style="font-size: 13px; color: var(--muted);">По:</span>
+                <input type="date" id="dateTo" onchange="renderStats()">
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-num" id="kpiTotalVisits">0</div>
+                    <div class="kpi-label">Всего заходов на сайт</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-num" id="kpiUniqueUsers">0</div>
+                    <div class="kpi-label">Уникальных посетителей</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-num" id="kpiAuthVisits">0</div>
+                    <div class="kpi-label">Заходов с аккаунта</div>
+                </div>
+            </div>
+
+            <div class="panel-title" style="font-size: 15px;">Сводка по каждому человеку (сколько раз заходил)</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Пользователь / Гость</th>
+                            <th>ID</th>
+                            <th>Заходов</th>
+                            <th>Последний визит</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="panel-title" style="font-size: 15px;">Журнал всех заходов (кто и когда открывал сайт)</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Кто зашёл</th>
+                            <th>ID</th>
+                            <th>Устройство</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно входа/регистрации -->
     <div class="modal-bg" id="authModal" onclick="if(event.target===this) closeModal()">
         <div class="modal">
-            <div class="tabs" id="authTabs">
-                <div class="tab active" id="tabLogin" onclick="switchMode('login')">Вход</div>
-                <div class="tab" id="tabReg" onclick="switchMode('register')">Регистрация</div>
+            <div class="modal-tabs" id="authTabs">
+                <div class="m-tab active" id="mTabLogin" onclick="switchAuthMode('login')">Вход</div>
+                <div class="m-tab" id="mTabReg" onclick="switchAuthMode('register')">Регистрация</div>
             </div>
 
             <div class="form-group" id="stepCredentials">
                 <input type="email" id="authEmail" placeholder="Электронная почта">
                 <input type="password" id="authPass" placeholder="Пароль (минимум 6 символов)">
-                <button class="btn-primary" id="authSubmitBtn" onclick="handleAuth()">Войти</button>
+                <button class="btn-neon" id="authSubmitBtn" onclick="handleAuth()">Войти в аккаунт</button>
                 <button class="btn-outline" onclick="closeModal()">Отмена</button>
             </div>
 
             <div class="form-group" id="stepVerify" style="display: none;">
-                <p style="margin: 0; font-size: 14px; color: var(--muted);">Код подтверждения отправлен на <b id="sentEmailText"></b>. Введите его ниже:</p>
-                <input type="text" id="otpCode" placeholder="Код из письма" maxlength="8" style="text-align: center; letter-spacing: 3px; font-size: 18px; font-weight: bold;">
-                <button class="btn-primary" id="verifyBtn" onclick="verifyOtp()">Подтвердить и создать аккаунт</button>
+                <p style="margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4;">
+                    Код подтверждения отправлен на <b style="color: #e879f9;" id="sentEmailText"></b>. Введите его ниже:
+                </p>
+                <input type="text" id="otpCode" placeholder="Код из письма" maxlength="8" style="text-align: center; letter-spacing: 4px; font-size: 20px; font-weight: bold;">
+                <button class="btn-neon" id="verifyBtn" onclick="verifyOtp()">Подтвердить почту</button>
                 <button class="btn-outline" onclick="resetModal()">Назад</button>
             </div>
         </div>
@@ -132,68 +613,283 @@
 
         var db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         var currentUser = null;
+        var currentProfile = null;
         var isOwner = false;
         var authMode = 'login';
         var allItems = [];
+        var allVisits = [];
+        var currentPeriod = 'all';
+        var visitLoggedInThisTab = false;
+
+        function getVisitorId() {
+            var vid = localStorage.getItem('visitor_device_id');
+            if (!vid) {
+                vid = 'guest_' + Math.random().toString(36).substring(2, 10);
+                localStorage.setItem('visitor_device_id', vid);
+            }
+            return vid;
+        }
+
+        function getDeviceType() {
+            var ua = navigator.userAgent;
+            if (/Android/i.test(ua)) return 'Android';
+            if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone / iPad';
+            if (/Windows/i.test(ua)) return 'ПК (Windows)';
+            if (/Mac/i.test(ua)) return 'Mac';
+            return 'Другое';
+        }
 
         async function init() {
             var res = await db.auth.getSession();
             var session = res.data.session;
             if (session && session.user) {
-                await ensureProfile(session.user);
+                await loadOrCreateProfile(session.user);
             }
-            setUser(session ? session.user : null);
-            loadItems();
+            updateUI(session ? session.user : null);
+            await logVisit(session ? session.user : null);
+            if (session && session.user) {
+                loadItems();
+            }
         }
 
-        async function ensureProfile(user) {
+        async function logVisit(user) {
+            if (visitLoggedInThisTab) return;
+            visitLoggedInThisTab = true;
+
+            var payload = {
+                visitor_key: user ? user.id : getVisitorId(),
+                user_email: user ? user.email : 'Гость (не вошёл)',
+                user_num: (user && currentProfile && currentProfile.user_num) ? currentProfile.user_num : null,
+                device: getDeviceType()
+            };
+            await db.from('visits').insert([payload]);
+        }
+
+        async function loadOrCreateProfile(user) {
             var role = user.email.toLowerCase() === OWNER_EMAIL.toLowerCase() ? 'admin' : 'worker';
-            await db.from('profiles').upsert([{
-                id: user.id,
-                email: user.email,
-                role: role
-            }], { onConflict: 'id' });
+            var res = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
+            if (res.data) {
+                currentProfile = res.data;
+            } else {
+                var ins = await db.from('profiles').insert([{
+                    id: user.id,
+                    email: user.email,
+                    role: role
+                }]).select().single();
+                currentProfile = ins.data || { user_num: '?', email: user.email, role: role };
+            }
         }
 
-        function setUser(user) {
+        function switchPage(page) {
+            if (!currentUser) return;
+            document.getElementById('tabCatalog').classList.toggle('active', page === 'catalog');
+            document.getElementById('tabProfile').classList.toggle('active', page === 'profile');
+            document.getElementById('tabStats').classList.toggle('active', page === 'stats');
+
+            document.getElementById('pageCatalog').style.display = page === 'catalog' ? 'block' : 'none';
+            document.getElementById('pageProfile').style.display = page === 'profile' ? 'block' : 'none';
+            document.getElementById('pageStats').style.display = page === 'stats' ? 'block' : 'none';
+
+            if (page === 'profile') renderProfile();
+            if (page === 'stats' && isOwner) loadStats();
+        }
+
+        function updateUI(user) {
             currentUser = user;
             isOwner = user && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
-            var userBar = document.getElementById('userBar');
-            userBar.innerHTML = '';
+            var headerRight = document.getElementById('headerRight');
+            headerRight.innerHTML = '';
 
             if (user) {
-                var emailSpan = document.createElement('span');
-                emailSpan.textContent = user.email;
-                userBar.appendChild(emailSpan);
+                var num = currentProfile && currentProfile.user_num ? currentProfile.user_num : '...';
+                var badge = document.createElement('button');
+                badge.className = 'btn-outline';
+                badge.textContent = 'ID #' + num + (isOwner ? ' • Админ' : '');
+                badge.onclick = function() { switchPage('profile'); };
+                headerRight.appendChild(badge);
 
-                var idSpan = document.createElement('span');
-                idSpan.className = 'badge-id';
-                idSpan.title = 'ID: ' + user.id;
-                idSpan.textContent = 'ID: ' + user.id.slice(0, 8);
-                userBar.appendChild(idSpan);
-
-                if (isOwner) {
-                    var adminSpan = document.createElement('span');
-                    adminSpan.className = 'badge-admin';
-                    adminSpan.textContent = 'Админ';
-                    userBar.appendChild(adminSpan);
-                }
-
-                var outBtn = document.createElement('button');
-                outBtn.className = 'btn-outline';
-                outBtn.textContent = 'Выйти';
-                outBtn.onclick = logout;
-                userBar.appendChild(outBtn);
+                document.getElementById('lockedScreen').style.display = 'none';
+                document.getElementById('navTabs').style.display = 'flex';
+                document.getElementById('pageCatalog').style.display = 'block';
+                document.getElementById('pageProfile').style.display = 'none';
+                document.getElementById('pageStats').style.display = 'none';
+                document.getElementById('tabCatalog').classList.add('active');
+                document.getElementById('tabProfile').classList.remove('active');
+                document.getElementById('tabStats').classList.remove('active');
             } else {
                 var loginBtn = document.createElement('button');
-                loginBtn.className = 'btn-primary';
+                loginBtn.className = 'btn-neon';
                 loginBtn.textContent = 'Войти / Регистрация';
                 loginBtn.onclick = openModal;
-                userBar.appendChild(loginBtn);
+                headerRight.appendChild(loginBtn);
+
+                document.getElementById('lockedScreen').style.display = 'block';
+                document.getElementById('navTabs').style.display = 'none';
+                document.getElementById('pageCatalog').style.display = 'none';
+                document.getElementById('pageProfile').style.display = 'none';
+                document.getElementById('pageStats').style.display = 'none';
+                allItems = [];
             }
 
             document.getElementById('adminPanel').style.display = isOwner ? 'block' : 'none';
-            renderItems();
+            document.getElementById('tabStats').style.display = isOwner ? 'block' : 'none';
+            if (user) {
+                renderItems();
+                renderProfile();
+            }
+        }
+
+        function renderProfile() {
+            var box = document.getElementById('profileContent');
+            box.innerHTML = '';
+            if (!currentUser) return;
+
+            var num = currentProfile && currentProfile.user_num ? currentProfile.user_num : '—';
+            var dateStr = currentProfile && currentProfile.created_at
+                ? new Date(currentProfile.created_at).toLocaleDateString('ru-RU')
+                : 'Сегодня';
+
+            var card = document.createElement('div');
+            card.className = 'profile-card';
+
+            var circle = document.createElement('div');
+            circle.className = 'id-circle';
+            circle.textContent = '#' + num;
+            card.appendChild(circle);
+
+            var emailDiv = document.createElement('div');
+            emailDiv.className = 'profile-email';
+            emailDiv.textContent = currentUser.email;
+            card.appendChild(emailDiv);
+
+            var rolePill = document.createElement('div');
+            rolePill.className = 'role-pill';
+            rolePill.textContent = isOwner ? 'Администратор (Владелец)' : 'Участник / Работник';
+            card.appendChild(rolePill);
+
+            var infoBox = document.createElement('div');
+            infoBox.className = 'profile-info-box';
+            infoBox.innerHTML =
+                '<div class="info-line"><span>Порядковый ID:</span><span>№ ' + num + '</span></div>' +
+                '<div class="info-line"><span>Статус доступа:</span><span>' + (isOwner ? 'Полный (редактирование)' : 'Просмотр каталога') + '</span></div>' +
+                '<div class="info-line"><span>Дата регистрации:</span><span>' + dateStr + '</span></div>';
+            card.appendChild(infoBox);
+
+            var outBtn = document.createElement('button');
+            outBtn.className = 'btn-danger';
+            outBtn.textContent = 'Выйти из аккаунта';
+            outBtn.onclick = logout;
+            card.appendChild(outBtn);
+
+            box.appendChild(card);
+        }
+
+        /* Логика отчёта посещений */
+        async function loadStats() {
+            var res = await db.from('visits').select('*').order('visited_at', { ascending: false }).limit(2000);
+            if (res.error) {
+                alert('Ошибка загрузки статистики: ' + res.error.message);
+                return;
+            }
+            allVisits = res.data || [];
+            renderStats();
+        }
+
+        function setPeriod(period) {
+            currentPeriod = period;
+            ['fAll', 'fToday', 'fWeek', 'fMonth', 'fCustom'].forEach(function(id) {
+                document.getElementById(id).classList.remove('active');
+            });
+            var map = { all: 'fAll', today: 'fToday', week: 'fWeek', month: 'fMonth', custom: 'fCustom' };
+            document.getElementById(map[period]).classList.add('active');
+            document.getElementById('customDateBox').style.display = period === 'custom' ? 'flex' : 'none';
+            renderStats();
+        }
+
+        function renderStats() {
+            var now = new Date();
+            var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            var filtered = allVisits.filter(function(v) {
+                var d = new Date(v.visited_at);
+                if (currentPeriod === 'today') return d >= startOfToday;
+                if (currentPeriod === 'week') return (now - d) <= 7 * 24 * 60 * 60 * 1000;
+                if (currentPeriod === 'month') return (now - d) <= 30 * 24 * 60 * 60 * 1000;
+                if (currentPeriod === 'custom') {
+                    var fromVal = document.getElementById('dateFrom').value;
+                    var toVal = document.getElementById('dateTo').value;
+                    if (fromVal && d < new Date(fromVal + 'T00:00:00')) return false;
+                    if (toVal && d > new Date(toVal + 'T23:59:59')) return false;
+                }
+                return true;
+            });
+
+            var uniqueSet = {};
+            var authCount = 0;
+            var userMap = {};
+
+            filtered.forEach(function(v) {
+                var key = v.visitor_key || v.user_email || 'unknown';
+                uniqueSet[key] = true;
+                if (v.user_num !== null && v.user_num !== undefined) authCount++;
+
+                if (!userMap[key]) {
+                    userMap[key] = {
+                        email: v.user_email || 'Гость',
+                        user_num: v.user_num,
+                        count: 0,
+                        lastVisit: v.visited_at
+                    };
+                }
+                userMap[key].count++;
+                if (new Date(v.visited_at) > new Date(userMap[key].lastVisit)) {
+                    userMap[key].lastVisit = v.visited_at;
+                }
+                if (v.user_num && !userMap[key].user_num) {
+                    userMap[key].user_num = v.user_num;
+                    userMap[key].email = v.user_email;
+                }
+            });
+
+            document.getElementById('kpiTotalVisits').textContent = filtered.length;
+            document.getElementById('kpiUniqueUsers').textContent = Object.keys(uniqueSet).length;
+            document.getElementById('kpiAuthVisits').textContent = authCount;
+
+            var summaryBody = document.getElementById('summaryTableBody');
+            summaryBody.innerHTML = '';
+            var summaryArr = Object.values(userMap).sort(function(a, b) { return b.count - a.count; });
+
+            if (!summaryArr.length) {
+                summaryBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;">За выбранный период заходов нет</td></tr>';
+            } else {
+                summaryArr.forEach(function(u) {
+                    var tr = document.createElement('tr');
+                    var lastStr = new Date(u.lastVisit).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    tr.innerHTML =
+                        '<td>' + u.email + '</td>' +
+                        '<td>' + (u.user_num ? '#' + u.user_num : 'Гость') + '</td>' +
+                        '<td><span class="badge-count">' + u.count + ' раз</span></td>' +
+                        '<td>' + lastStr + '</td>';
+                    summaryBody.appendChild(tr);
+                });
+            }
+
+            var logBody = document.getElementById('logTableBody');
+            logBody.innerHTML = '';
+            if (!filtered.length) {
+                logBody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;">Записей нет</td></tr>';
+            } else {
+                filtered.slice(0, 100).forEach(function(v) {
+                    var tr = document.createElement('tr');
+                    var dtStr = new Date(v.visited_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    tr.innerHTML =
+                        '<td>' + dtStr + '</td>' +
+                        '<td>' + (v.user_email || 'Гость') + '</td>' +
+                        '<td>' + (v.user_num ? '#' + v.user_num : '—') + '</td>' +
+                        '<td>' + (v.device || '—') + '</td>';
+                    logBody.appendChild(tr);
+                });
+            }
         }
 
         function openModal() {
@@ -212,11 +908,11 @@
             document.getElementById('otpCode').value = '';
         }
 
-        function switchMode(mode) {
+        function switchAuthMode(mode) {
             authMode = mode;
-            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-            document.getElementById('tabReg').classList.toggle('active', mode === 'register');
-            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Войти' : 'Получить код на почту';
+            document.getElementById('mTabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('mTabReg').classList.toggle('active', mode === 'register');
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Войти в аккаунт' : 'Получить код на почту';
         }
 
         async function handleAuth() {
@@ -237,8 +933,11 @@
                     alert('Ошибка входа: неверная почта или пароль.');
                     return;
                 }
-                await ensureProfile(res.data.user);
-                setUser(res.data.user);
+                await loadOrCreateProfile(res.data.user);
+                updateUI(res.data.user);
+                visitLoggedInThisTab = false;
+                await logVisit(res.data.user);
+                loadItems();
                 closeModal();
             } else {
                 var otpRes = await db.auth.signInWithOtp({ email: email });
@@ -273,19 +972,25 @@
             }
 
             await db.auth.updateUser({ password: password });
-            await ensureProfile(res.data.user);
+            await loadOrCreateProfile(res.data.user);
             btn.disabled = false;
 
-            setUser(res.data.user);
+            updateUI(res.data.user);
+            visitLoggedInThisTab = false;
+            await logVisit(res.data.user);
+            loadItems();
             closeModal();
+            switchPage('profile');
         }
 
         async function logout() {
             await db.auth.signOut();
-            setUser(null);
+            currentProfile = null;
+            updateUI(null);
         }
 
         async function loadItems() {
+            if (!currentUser) return;
             var res = await db.from('items').select('*').order('id', { ascending: false });
             if (res.error) {
                 document.getElementById('list').textContent = 'Ошибка загрузки каталога.';
