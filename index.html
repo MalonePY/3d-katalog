@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Каталог 3D-изделий</title>
-    <script src="https://jsdelivr.net"></script>
+    <script>
+      document.write('<scr' + 'ipt src="https://cdn.jsdelivr.' + 'net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+    </script>
     <style>
         body { font-family: sans-serif; max-width: 800px; margin: 20px auto; background: #f4f4f9; padding: 0 15px; }
         h1 { text-align: center; color: #333; }
@@ -23,7 +25,13 @@
 <body>
 
     <h1>Список 3D-изделий</h1>
-    <button class="admin-toggle" onclick="toggleAdmin()">Режим управления (для владельца)</button>
+    <button class="admin-toggle" id="authBtn" onclick="toggleAuth()">Вход для владельца</button>
+
+    <div class="form-box" id="loginBox">
+        <input type="email" id="email" placeholder="Почта администратора">
+        <input type="password" id="password" placeholder="Пароль">
+        <button class="add-btn" onclick="login()">Войти</button>
+    </div>
 
     <div class="form-box" id="adminPanel">
         <input type="text" id="title" placeholder="Название детали / модели" required>
@@ -35,31 +43,51 @@
     <div class="grid" id="list">Загрузка списка...</div>
 
     <script>
-        // ВСТАВЬТЕ СВОИ ДАННЫЕ ИЗ SUPABASE ВНУТРЬ КАВЫЧЕК:
-        const SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co/rest/v1/';
-        const SUPABASE_KEY = 'sb_publishable_EnNxyqXRkdkqp5WZ0ZUO8w_ylcowBgf';
-        const ADMIN_PASS = 'MaLoNe'; // Ваш пароль для добавления и удаления
+        const SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_EnNxyqXRkdkqp5WZ0ZU08w_ylcowBgf';
 
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         let isAdmin = false;
 
-        function toggleAdmin() {
-            if (!isAdmin) {
-                const pass = prompt('Введите пароль администратора:');
-                if (pass !== ADMIN_PASS) return alert('Неверный пароль');
-                isAdmin = true;
-                document.getElementById('adminPanel').style.display = 'flex';
-            } else {
+        async function checkSession() {
+            const { data: { session } } = await db.auth.getSession();
+            isAdmin = !!session;
+            updateUI();
+            loadItems();
+        }
+
+        function updateUI() {
+            document.getElementById('adminPanel').style.display = isAdmin ? 'flex' : 'none';
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('authBtn').innerText = isAdmin ? 'Выйти из управления' : 'Вход для владельца';
+        }
+
+        async function toggleAuth() {
+            if (isAdmin) {
+                await db.auth.signOut();
                 isAdmin = false;
-                document.getElementById('adminPanel').style.display = 'none';
+                updateUI();
+                loadItems();
+            } else {
+                const box = document.getElementById('loginBox');
+                box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
             }
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const { error } = await db.auth.signInWithPassword({ email, password });
+            if (error) return alert('Неверная почта или пароль');
+            isAdmin = true;
+            updateUI();
             loadItems();
         }
 
         async function loadItems() {
             const { data, error } = await db.from('items').select('*').order('id', { ascending: false });
             const list = document.getElementById('list');
-            if (error) return list.innerHTML = 'Ошибка загрузки. Проверьте ключи Supabase.';
+            if (error) return list.innerHTML = 'Ошибка загрузки. Проверьте настройки базы.';
             if (!data.length) return list.innerHTML = 'Список пока пуст.';
 
             list.innerHTML = '';
@@ -114,7 +142,7 @@
             btn.disabled = false;
             btn.innerText = 'Добавить в общий список';
 
-            if (error) return alert('Ошибка сохранения: ' + error.message);
+            if (error) return alert('Ошибка: ' + error.message);
 
             document.getElementById('title').value = '';
             document.getElementById('desc').value = '';
@@ -128,7 +156,7 @@
             loadItems();
         }
 
-        loadItems();
+        checkSession();
     </script>
 </body>
 </html>
