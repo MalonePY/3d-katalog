@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог 3D-изделий</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; background: #f4f4f9; padding: 0 15px; }
+        h1 { text-align: center; color: #333; }
+        .admin-toggle { display: block; margin: 0 auto 15px; background: #555; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+        .form-box { display: none; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        input, textarea, button { padding: 10px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
+        .add-btn { background: #2b7cff; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .card img { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; background: #eee; }
+        .card h3 { margin: 0 0 8px; font-size: 18px; }
+        .card p { margin: 0 0 12px; color: #555; font-size: 14px; white-space: pre-wrap; }
+        .del-btn { display: none; background: #ff4d4d; color: white; border: none; padding: 7px; font-size: 13px; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>Список 3D-изделий</h1>
+    <button class="admin-toggle" onclick="toggleAdmin()">Режим управления (для владельца)</button>
+
+    <div class="form-box" id="adminPanel">
+        <input type="text" id="title" placeholder="Название детали / модели" required>
+        <textarea id="desc" rows="2" placeholder="Описание (материал, цвет, количество...)"></textarea>
+        <input type="file" id="photo" accept="image/*">
+        <button class="add-btn" id="saveBtn" onclick="addItem()">Добавить в общий список</button>
+    </div>
+
+    <div class="grid" id="list">Загрузка списка...</div>
+
+    <script>
+        // ВСТАВЬТЕ СВОИ ДАННЫЕ ИЗ SUPABASE ВНУТРЬ КАВЫЧЕК:
+        const SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co/rest/v1/';
+        const SUPABASE_KEY = 'sb_publishable_EnNxyqXRkdkqp5WZ0ZUO8w_ylcowBgf';
+        const ADMIN_PASS = 'MaLoNe'; // Ваш пароль для добавления и удаления
+
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let isAdmin = false;
+
+        function toggleAdmin() {
+            if (!isAdmin) {
+                const pass = prompt('Введите пароль администратора:');
+                if (pass !== ADMIN_PASS) return alert('Неверный пароль');
+                isAdmin = true;
+                document.getElementById('adminPanel').style.display = 'flex';
+            } else {
+                isAdmin = false;
+                document.getElementById('adminPanel').style.display = 'none';
+            }
+            loadItems();
+        }
+
+        async function loadItems() {
+            const { data, error } = await db.from('items').select('*').order('id', { ascending: false });
+            const list = document.getElementById('list');
+            if (error) return list.innerHTML = 'Ошибка загрузки. Проверьте ключи Supabase.';
+            if (!data.length) return list.innerHTML = 'Список пока пуст.';
+
+            list.innerHTML = '';
+            data.forEach(item => {
+                list.innerHTML += `
+                    <div class="card">
+                        <div>
+                            ${item.image_url ? `<img src="${item.image_url}">` : ''}
+                            <h3>${item.title}</h3>
+                            <p>${item.description || ''}</p>
+                        </div>
+                        <button class="del-btn" style="display: ${isAdmin ? 'block' : 'none'}" onclick="deleteItem(${item.id})">Удалить</button>
+                    </div>
+                `;
+            });
+        }
+
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxW = 600;
+                        const scale = maxW / img.width;
+                        canvas.width = img.width > maxW ? maxW : img.width;
+                        canvas.height = img.width > maxW ? img.height * scale : img.height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function addItem() {
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('desc').value.trim();
+            const file = document.getElementById('photo').files[0];
+            const btn = document.getElementById('saveBtn');
+
+            if (!title) return alert('Введите название!');
+            btn.disabled = true;
+            btn.innerText = 'Сохранение...';
+
+            let image_url = '';
+            if (file) image_url = await compressImage(file);
+
+            const { error } = await db.from('items').insert([{ title, description, image_url }]);
+            btn.disabled = false;
+            btn.innerText = 'Добавить в общий список';
+
+            if (error) return alert('Ошибка сохранения: ' + error.message);
+
+            document.getElementById('title').value = '';
+            document.getElementById('desc').value = '';
+            document.getElementById('photo').value = '';
+            loadItems();
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Удалить эту позицию?')) return;
+            await db.from('items').delete().eq('id', id);
+            loadItems();
+        }
+
+        loadItems();
+    </script>
+</body>
+</html>
