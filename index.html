@@ -4,120 +4,428 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Каталог 3D-изделий</title>
-    <script>
-      document.write('<scr' + 'ipt src="https://cdn.jsdelivr.' + 'net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; background: #f4f4f9; padding: 0 15px; }
-        h1 { text-align: center; color: #333; }
-        .admin-toggle { display: block; margin: 0 auto 15px; background: #555; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
-        .form-box { display: none; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-direction: column; gap: 10px; margin-bottom: 20px; }
-        input, textarea, button { padding: 10px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
-        .add-btn { background: #2b7cff; color: white; border: none; cursor: pointer; font-weight: bold; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
-        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
-        .card img { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; background: #eee; }
-        .card h3 { margin: 0 0 8px; font-size: 18px; }
-        .card p { margin: 0 0 12px; color: #555; font-size: 14px; white-space: pre-wrap; }
-        .del-btn { display: none; background: #ff4d4d; color: white; border: none; padding: 7px; font-size: 13px; border-radius: 6px; cursor: pointer; }
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #ef4444;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+        
+        header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .header-inner { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .logo { font-size: 20px; font-weight: 700; }
+        .user-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; flex-wrap: wrap; }
+        .badge-admin { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+        .badge-id { background: #f1f5f9; color: var(--muted); padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; }
+
+        button { padding: 9px 16px; font-size: 14px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: 0.15s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background: #f8fafc; }
+        .btn-danger { background: #fee2e2; color: var(--danger); width: 100%; margin-top: 10px; }
+        .btn-danger:hover { background: #fecaca; }
+
+        input, textarea { width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-family: inherit; }
+        input:focus, textarea:focus { border-color: var(--primary); }
+
+        .container { max-width: 1040px; margin: 24px auto; padding: 0 16px; }
+
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+        .modal { background: var(--card); width: 100%; max-width: 390px; padding: 24px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); }
+        .tabs { display: flex; gap: 6px; margin-bottom: 16px; background: var(--bg); padding: 4px; border-radius: 10px; }
+        .tab { flex: 1; padding: 8px; text-align: center; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
+        .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+        .form-group { display: flex; flex-direction: column; gap: 12px; }
+
+        .admin-card { display: none; background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 24px; border: 1px solid var(--border); }
+        .admin-card h2 { margin: 0 0 14px; font-size: 17px; }
+        .admin-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+        @media (max-width: 600px) { .admin-grid { grid-template-columns: 1fr; } }
+
+        .search-bar { margin-bottom: 20px; }
+        .search-bar input { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 18px; }
+        .card { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+        .card-img { width: 100%; height: 185px; object-fit: cover; background: #e2e8f0; display: block; }
+        .no-img { width: 100%; height: 185px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
+        .card-body { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+        .card-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+        .card-desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+
+        .qty-row { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); }
+        .qty-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+        .qty-val { font-weight: 700; font-size: 15px; color: var(--text); }
+        .qty-controls { display: flex; align-items: center; gap: 8px; }
+        .qty-btn { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--border); border-radius: 6px; font-size: 16px; color: var(--text); }
+        .qty-btn:hover { background: #e2e8f0; }
     </style>
 </head>
 <body>
 
-    <h1>Список 3D-изделий</h1>
-    <button class="admin-toggle" id="authBtn" onclick="toggleAuth()">Вход для владельца</button>
+    <header>
+        <div class="header-inner">
+            <div class="logo">Каталог 3D-изделий</div>
+            <div class="user-bar" id="userBar">
+                <button class="btn-primary" onclick="openModal()">Войти / Регистрация</button>
+            </div>
+        </div>
+    </header>
 
-    <div class="form-box" id="loginBox">
-        <input type="email" id="email" placeholder="Почта администратора">
-        <input type="password" id="password" placeholder="Пароль">
-        <button class="add-btn" onclick="login()">Войти</button>
+    <div class="container">
+        <div class="admin-card" id="adminPanel">
+            <h2>Добавить новую модель</h2>
+            <div class="form-group">
+                <div class="admin-grid">
+                    <input type="text" id="title" placeholder="Название детали / модели" required>
+                    <input type="number" id="qty" placeholder="Количество (шт.)" value="1" min="0">
+                </div>
+                <textarea id="desc" rows="2" placeholder="Описание (пластик, цвет, цена или заметки...)"></textarea>
+                <input type="file" id="photo" accept="image/*">
+                <button class="btn-primary" id="saveBtn" onclick="addItem()">Добавить в каталог</button>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Поиск по названию или описанию..." oninput="renderItems()">
+        </div>
+
+        <div class="grid" id="list">Загрузка каталога...</div>
     </div>
 
-    <div class="form-box" id="adminPanel">
-        <input type="text" id="title" placeholder="Название детали / модели" required>
-        <textarea id="desc" rows="2" placeholder="Описание (материал, цвет, количество...)"></textarea>
-        <input type="file" id="photo" accept="image/*">
-        <button class="add-btn" id="saveBtn" onclick="addItem()">Добавить в общий список</button>
-    </div>
+    <div class="modal-bg" id="authModal" onclick="if(event.target===this) closeModal()">
+        <div class="modal">
+            <div class="tabs" id="authTabs">
+                <div class="tab active" id="tabLogin" onclick="switchMode('login')">Вход</div>
+                <div class="tab" id="tabReg" onclick="switchMode('register')">Регистрация</div>
+            </div>
 
-    <div class="grid" id="list">Загрузка списка...</div>
+            <div class="form-group" id="stepCredentials">
+                <input type="email" id="authEmail" placeholder="Электронная почта">
+                <input type="password" id="authPass" placeholder="Пароль (минимум 6 символов)">
+                <button class="btn-primary" id="authSubmitBtn" onclick="handleAuth()">Войти</button>
+                <button class="btn-outline" onclick="closeModal()">Отмена</button>
+            </div>
+
+            <div class="form-group" id="stepVerify" style="display: none;">
+                <p style="margin: 0; font-size: 14px; color: var(--muted);">Код подтверждения отправлен на <b id="sentEmailText"></b>. Введите его ниже:</p>
+                <input type="text" id="otpCode" placeholder="Код из письма" maxlength="8" style="text-align: center; letter-spacing: 3px; font-size: 18px; font-weight: bold;">
+                <button class="btn-primary" id="verifyBtn" onclick="verifyOtp()">Подтвердить и создать аккаунт</button>
+                <button class="btn-outline" onclick="resetModal()">Назад</button>
+            </div>
+        </div>
+    </div>
 
     <script>
-        const SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlZmdrenVhb2hhd2N5aXJycGFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNzgwMTYsImV4cCI6MjExMzc1NDAxNn0.XoOcKwHMti4Av__GbyZe0iOsJ7vA0GXtpWLziDsoebI';
+        var SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co';
+        var SUPABASE_KEY = 'ВСТАВЬТЕ_СЮДА_ВАШ_КЛЮЧ_EYJ';
+        var OWNER_EMAIL = 'artemka130510@gmail.com';
 
-        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        let isAdmin = false;
+        var db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        var currentUser = null;
+        var isOwner = false;
+        var authMode = 'login';
+        var allItems = [];
 
-        async function checkSession() {
-            const { data: { session } } = await db.auth.getSession();
-            isAdmin = !!session;
-            updateUI();
+        async function init() {
+            var res = await db.auth.getSession();
+            var session = res.data.session;
+            if (session && session.user) {
+                await ensureProfile(session.user);
+            }
+            setUser(session ? session.user : null);
             loadItems();
         }
 
-        function updateUI() {
-            document.getElementById('adminPanel').style.display = isAdmin ? 'flex' : 'none';
-            document.getElementById('loginBox').style.display = 'none';
-            document.getElementById('authBtn').innerText = isAdmin ? 'Выйти из управления' : 'Вход для владельца';
+        async function ensureProfile(user) {
+            var role = user.email.toLowerCase() === OWNER_EMAIL.toLowerCase() ? 'admin' : 'worker';
+            await db.from('profiles').upsert([{
+                id: user.id,
+                email: user.email,
+                role: role
+            }], { onConflict: 'id' });
         }
 
-        async function toggleAuth() {
-            if (isAdmin) {
-                await db.auth.signOut();
-                isAdmin = false;
-                updateUI();
-                loadItems();
+        function setUser(user) {
+            currentUser = user;
+            isOwner = user && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+            var userBar = document.getElementById('userBar');
+            userBar.innerHTML = '';
+
+            if (user) {
+                var emailSpan = document.createElement('span');
+                emailSpan.textContent = user.email;
+                userBar.appendChild(emailSpan);
+
+                var idSpan = document.createElement('span');
+                idSpan.className = 'badge-id';
+                idSpan.title = 'ID: ' + user.id;
+                idSpan.textContent = 'ID: ' + user.id.slice(0, 8);
+                userBar.appendChild(idSpan);
+
+                if (isOwner) {
+                    var adminSpan = document.createElement('span');
+                    adminSpan.className = 'badge-admin';
+                    adminSpan.textContent = 'Админ';
+                    userBar.appendChild(adminSpan);
+                }
+
+                var outBtn = document.createElement('button');
+                outBtn.className = 'btn-outline';
+                outBtn.textContent = 'Выйти';
+                outBtn.onclick = logout;
+                userBar.appendChild(outBtn);
             } else {
-                const box = document.getElementById('loginBox');
-                box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+                var loginBtn = document.createElement('button');
+                loginBtn.className = 'btn-primary';
+                loginBtn.textContent = 'Войти / Регистрация';
+                loginBtn.onclick = openModal;
+                userBar.appendChild(loginBtn);
+            }
+
+            document.getElementById('adminPanel').style.display = isOwner ? 'block' : 'none';
+            renderItems();
+        }
+
+        function openModal() {
+            resetModal();
+            document.getElementById('authModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('authModal').style.display = 'none';
+        }
+
+        function resetModal() {
+            document.getElementById('authTabs').style.display = 'flex';
+            document.getElementById('stepCredentials').style.display = 'flex';
+            document.getElementById('stepVerify').style.display = 'none';
+            document.getElementById('otpCode').value = '';
+        }
+
+        function switchMode(mode) {
+            authMode = mode;
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabReg').classList.toggle('active', mode === 'register');
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Войти' : 'Получить код на почту';
+        }
+
+        async function handleAuth() {
+            var email = document.getElementById('authEmail').value.trim();
+            var password = document.getElementById('authPass').value;
+            var btn = document.getElementById('authSubmitBtn');
+
+            if (!email || password.length < 6) {
+                alert('Введите почту и пароль (не короче 6 символов).');
+                return;
+            }
+            btn.disabled = true;
+
+            if (authMode === 'login') {
+                var res = await db.auth.signInWithPassword({ email: email, password: password });
+                btn.disabled = false;
+                if (res.error) {
+                    alert('Ошибка входа: неверная почта или пароль.');
+                    return;
+                }
+                await ensureProfile(res.data.user);
+                setUser(res.data.user);
+                closeModal();
+            } else {
+                var otpRes = await db.auth.signInWithOtp({ email: email });
+                btn.disabled = false;
+                if (otpRes.error) {
+                    alert('Ошибка отправки кода: ' + otpRes.error.message);
+                    return;
+                }
+                document.getElementById('authTabs').style.display = 'none';
+                document.getElementById('stepCredentials').style.display = 'none';
+                document.getElementById('stepVerify').style.display = 'flex';
+                document.getElementById('sentEmailText').textContent = email;
             }
         }
 
-        async function login() {
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const { error } = await db.auth.signInWithPassword({ email, password });
-            if (error) return alert('Неверная почта или пароль');
-            isAdmin = true;
-            updateUI();
-            loadItems();
+        async function verifyOtp() {
+            var email = document.getElementById('authEmail').value.trim();
+            var password = document.getElementById('authPass').value;
+            var token = document.getElementById('otpCode').value.trim();
+            var btn = document.getElementById('verifyBtn');
+            if (!token) {
+                alert('Введите код из письма!');
+                return;
+            }
+
+            btn.disabled = true;
+            var res = await db.auth.verifyOtp({ email: email, token: token, type: 'email' });
+            if (res.error) {
+                btn.disabled = false;
+                alert('Неверный или устаревший код: ' + res.error.message);
+                return;
+            }
+
+            await db.auth.updateUser({ password: password });
+            await ensureProfile(res.data.user);
+            btn.disabled = false;
+
+            setUser(res.data.user);
+            closeModal();
+        }
+
+        async function logout() {
+            await db.auth.signOut();
+            setUser(null);
         }
 
         async function loadItems() {
-            const { data, error } = await db.from('items').select('*').order('id', { ascending: false });
-            const list = document.getElementById('list');
-            if (error) return list.innerHTML = 'Ошибка загрузки. Проверьте настройки базы.';
-            if (!data.length) return list.innerHTML = 'Список пока пуст.';
+            var res = await db.from('items').select('*').order('id', { ascending: false });
+            if (res.error) {
+                document.getElementById('list').textContent = 'Ошибка загрузки каталога.';
+                return;
+            }
+            allItems = res.data ? res.data : [];
+            renderItems();
+        }
+
+        function renderItems() {
+            var list = document.getElementById('list');
+            var query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            var filtered = allItems.filter(function(item) {
+                return item.title.toLowerCase().includes(query) ||
+                    (item.description && item.description.toLowerCase().includes(query));
+            });
 
             list.innerHTML = '';
-            data.forEach(item => {
-                list.innerHTML += `
-                    <div class="card">
-                        <div>
-                            ${item.image_url ? `<img src="${item.image_url}">` : ''}
-                            <h3>${item.title}</h3>
-                            <p>${item.description || ''}</p>
-                        </div>
-                        <button class="del-btn" style="display: ${isAdmin ? 'block' : 'none'}" onclick="deleteItem(${item.id})">Удалить</button>
-                    </div>
-                `;
+            if (!filtered.length) {
+                list.textContent = 'Ничего не найдено или список пуст.';
+                return;
+            }
+
+            filtered.forEach(function(item) {
+                var qty = (item.quantity !== null && item.quantity !== undefined) ? item.quantity : 1;
+
+                var card = document.createElement('div');
+                card.className = 'card';
+
+                var topDiv = document.createElement('div');
+
+                if (item.image_url) {
+                    var img = document.createElement('img');
+                    img.className = 'card-img';
+                    img.src = item.image_url;
+                    topDiv.appendChild(img);
+                } else {
+                    var noImg = document.createElement('div');
+                    noImg.className = 'no-img';
+                    noImg.textContent = 'Нет фото';
+                    topDiv.appendChild(noImg);
+                }
+
+                var body = document.createElement('div');
+                body.className = 'card-body';
+
+                var textWrap = document.createElement('div');
+                var h3 = document.createElement('h3');
+                h3.className = 'card-title';
+                h3.textContent = item.title;
+                textWrap.appendChild(h3);
+
+                var p = document.createElement('p');
+                p.className = 'card-desc';
+                p.textContent = item.description || '';
+                textWrap.appendChild(p);
+                body.appendChild(textWrap);
+
+                var bottomWrap = document.createElement('div');
+                var qtyRow = document.createElement('div');
+                qtyRow.className = 'qty-row';
+
+                var qtyLabel = document.createElement('span');
+                qtyLabel.className = 'qty-label';
+                qtyLabel.textContent = 'В наличии:';
+                qtyRow.appendChild(qtyLabel);
+
+                if (isOwner) {
+                    var controls = document.createElement('div');
+                    controls.className = 'qty-controls';
+
+                    var minusBtn = document.createElement('button');
+                    minusBtn.className = 'qty-btn';
+                    minusBtn.textContent = '−';
+                    minusBtn.onclick = function() { changeQty(item.id, qty - 1); };
+
+                    var valSpan = document.createElement('span');
+                    valSpan.className = 'qty-val';
+                    valSpan.textContent = qty + ' шт.';
+
+                    var plusBtn = document.createElement('button');
+                    plusBtn.className = 'qty-btn';
+                    plusBtn.textContent = '+';
+                    plusBtn.onclick = function() { changeQty(item.id, qty + 1); };
+
+                    controls.appendChild(minusBtn);
+                    controls.appendChild(valSpan);
+                    controls.appendChild(plusBtn);
+                    qtyRow.appendChild(controls);
+                } else {
+                    var valOnly = document.createElement('span');
+                    valOnly.className = 'qty-val';
+                    valOnly.textContent = qty + ' шт.';
+                    qtyRow.appendChild(valOnly);
+                }
+
+                bottomWrap.appendChild(qtyRow);
+
+                if (isOwner) {
+                    var delBtn = document.createElement('button');
+                    delBtn.className = 'btn-danger';
+                    delBtn.textContent = 'Удалить карточку';
+                    delBtn.onclick = function() { deleteItem(item.id); };
+                    bottomWrap.appendChild(delBtn);
+                }
+
+                body.appendChild(bottomWrap);
+                topDiv.appendChild(body);
+                card.appendChild(topDiv);
+                list.appendChild(card);
             });
         }
 
+        async function changeQty(id, newQty) {
+            if (newQty < 0) return;
+            var item = allItems.find(function(i) { return i.id === id; });
+            if (item) item.quantity = newQty;
+            renderItems();
+
+            var res = await db.from('items').update({ quantity: newQty }).eq('id', id);
+            if (res.error) {
+                alert('Ошибка обновления количества');
+                loadItems();
+            }
+        }
+
         function compressImage(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const maxW = 600;
-                        const scale = maxW / img.width;
+            return new Promise(function(resolve) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = new Image();
+                    img.onload = function() {
+                        var canvas = document.createElement('canvas');
+                        var maxW = 600;
+                        var scale = maxW / img.width;
                         canvas.width = img.width > maxW ? maxW : img.width;
                         canvas.height = img.width > maxW ? img.height * scale : img.height;
                         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                        resolve(canvas.toDataURL('image/jpeg', 0.75));
                     };
                     img.src = e.target.result;
                 };
@@ -126,37 +434,51 @@
         }
 
         async function addItem() {
-            const title = document.getElementById('title').value.trim();
-            const description = document.getElementById('desc').value.trim();
-            const file = document.getElementById('photo').files[0];
-            const btn = document.getElementById('saveBtn');
+            var title = document.getElementById('title').value.trim();
+            var quantity = parseInt(document.getElementById('qty').value) || 0;
+            var description = document.getElementById('desc').value.trim();
+            var fileInput = document.getElementById('photo');
+            var file = fileInput.files && fileInput.files.length ? fileInput.files[0] : null;
+            var btn = document.getElementById('saveBtn');
 
-            if (!title) return alert('Введите название!');
+            if (!title) {
+                alert('Введите название модели!');
+                return;
+            }
             btn.disabled = true;
-            btn.innerText = 'Сохранение...';
+            btn.textContent = 'Сохранение...';
 
-            let image_url = '';
+            var image_url = '';
             if (file) image_url = await compressImage(file);
 
-            const { error } = await db.from('items').insert([{ title, description, image_url }]);
+            var res = await db.from('items').insert([{
+                title: title,
+                description: description,
+                image_url: image_url,
+                quantity: quantity
+            }]);
             btn.disabled = false;
-            btn.innerText = 'Добавить в общий список';
+            btn.textContent = 'Добавить в каталог';
 
-            if (error) return alert('Ошибка: ' + error.message);
+            if (res.error) {
+                alert('Ошибка сохранения: ' + res.error.message);
+                return;
+            }
 
             document.getElementById('title').value = '';
+            document.getElementById('qty').value = '1';
             document.getElementById('desc').value = '';
-            document.getElementById('photo').value = '';
+            fileInput.value = '';
             loadItems();
         }
 
         async function deleteItem(id) {
-            if (!confirm('Удалить эту позицию?')) return;
+            if (!confirm('Удалить эту карточку из каталога?')) return;
             await db.from('items').delete().eq('id', id);
             loadItems();
         }
 
-        checkSession();
+        init();
     </script>
 </body>
 </html>
