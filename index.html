@@ -1,27 +1,25 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Каталог 3D-изделий — 3D PRINT STUDIO</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D PRINT STUDIO — Каталог 3D-изделий</title>
   <script>
-    (function() {
+    (function () {
       const LIMIT = 10;
       const WINDOW_MS = 10000;
       const BAN_TIME_MS = 60000;
-
       const now = Date.now();
       const banUntil = parseInt(localStorage.getItem('site_ban_until') || '0', 10);
 
       if (now < banUntil) {
         const secondsLeft = Math.ceil((banUntil - now) / 1000);
         document.write(`
-          <div style="font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #0f1117; color: #f3f4f6; text-align: center; padding: 20px;">
-            <div style="background: #1a1d27; border: 1px solid #ef4444; padding: 32px; border-radius: 16px; max-width: 420px;">
-              <div style="font-size: 40px; margin-bottom: 12px;">⏳</div>
-              <h2 style="margin: 0 0 10px; color: #ef4444;">Слишком много обновлений</h2>
-              <p style="margin: 0 0 16px; color: #9ca3af; font-size: 14px; line-height: 1.5;">Вы обновляли страницу слишком часто. Доступ к каталогу временно ограничен на 1 минуту.</p>
-              <p style="margin: 0; font-size: 15px;">Попробуйте снова через: <b style="color: #fff;">${secondsLeft} сек.</b></p>
+          <div style="font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #0d0e12; color: #f3f4f6; min-height: 100vh; margin: 0;">
+            <div style="background: #161821; border: 1px solid #2a2d3d; border-radius: 16px; padding: 32px; max-width: 420px;">
+              <h2 style="margin: 0 0 12px; color: #a78bfa;">Слишком много запросов</h2>
+              <p style="margin: 0 0 16px; color: #9ca3af; line-height: 1.5;">Вы слишком часто обновляли страницу. Доступ временно ограничен на 1 минуту.</p>
+              <div style="font-size: 18px; font-weight: 600; color: #fff;">Осталось секунд: <span id="ban-timer">${secondsLeft}</span></div>
             </div>
           </div>
         `);
@@ -29,18 +27,13 @@
         return;
       }
 
-      let reloads = [];
-      try {
-        reloads = JSON.parse(localStorage.getItem('page_reloads') || '[]');
-      } catch (e) {
-        reloads = [];
-      }
-      reloads = reloads.filter(ts => now - ts < WINDOW_MS);
+      let reloads = JSON.parse(localStorage.getItem('page_reloads') || '[]');
+      reloads = reloads.filter((ts) => now - ts < WINDOW_MS);
       reloads.push(now);
       localStorage.setItem('page_reloads', JSON.stringify(reloads));
 
       if (reloads.length > LIMIT) {
-        localStorage.setItem('site_ban_until', (now + BAN_TIME_MS).toString());
+        localStorage.setItem('site_ban_until', String(now + BAN_TIME_MS));
         localStorage.removeItem('page_reloads');
         location.reload();
       }
@@ -49,1141 +42,1380 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #181b24;
-      --card-hover: #1f2330;
-      --border: #2a2f3d;
+      --bg: #0d0e12;
+      --surface: #15171f;
+      --surface-2: #1c1f2b;
+      --border: #282c3d;
       --primary: #7c3aed;
       --primary-hover: #6d28d9;
+      --primary-soft: rgba(124, 58, 237, 0.14);
       --text: #f3f4f6;
       --muted: #9ca3af;
       --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --success: #10b981;
+      --tg: #24A1DE;
+      --tg-soft: rgba(36, 161, 222, 0.14);
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
+
+    a {
+      color: #a78bfa;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Header */
     header {
-      background: var(--card);
+      background: rgba(21, 23, 31, 0.9);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      padding: 14px 24px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 16px;
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 50;
+      flex-wrap: wrap;
     }
+
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-    }
-    .brand-badge {
-      background: linear-gradient(135deg, #7c3aed, #3b82f6);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.5px;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
       font-weight: 700;
+      font-size: 16px;
     }
-    .btn {
+
+    .brand-badge {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .user-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Buttons & Inputs */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.18s ease;
+    }
+
+    .btn-primary {
       background: var(--primary);
       color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
     }
-    .btn:hover { background: var(--primary-hover); }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
     .btn-secondary {
-      background: #262b38;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-secondary:hover { background: #313747; }
+    .btn-secondary:hover {
+      border-color: #4b5563;
+      background: #242838;
+    }
+
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
+      background: var(--danger-soft);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      border: 1px solid rgba(239, 68, 68, 0.35);
     }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
-    .btn-sm { padding: 6px 12px; font-size: 12px; }
-
-    main {
-      flex: 1;
-      max-width: 1200px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 24px 16px 60px;
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
     }
 
-    .locked-box {
-      max-width: 460px;
-      margin: 60px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px 28px;
-      text-align: center;
-    }
-    .locked-icon { font-size: 44px; margin-bottom: 12px; }
-    .locked-box h2 { margin: 0 0 10px; font-size: 22px; }
-    .locked-box p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 24px; }
-
-    .tabs {
-      display: flex;
+    .btn-tg {
+      background: var(--tg-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(36, 161, 222, 0.35);
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
-      cursor: pointer;
+      font-size: 13px;
       font-weight: 600;
-      font-size: 14px;
+      text-decoration: none;
+      transition: 0.18s ease;
     }
-    .tab-btn.active {
-      background: var(--card);
+    .btn-tg:hover {
+      background: rgba(36, 161, 222, 0.25);
+      text-decoration: none;
       color: #fff;
-      border-color: var(--border);
     }
 
-    .admin-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 24px;
-    }
-    .admin-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-    input, textarea {
+    input, textarea, select {
       width: 100%;
-      background: #11131a;
+      background: #0f1117;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
       border-radius: 8px;
-      font-size: 14px;
+      padding: 10px 12px;
       font-family: inherit;
-    }
-    input:focus, textarea:focus {
+      font-size: 14px;
       outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus, select:focus {
       border-color: var(--primary);
     }
 
+    /* Main Layout */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 8px 8px 0 0;
+      border-bottom: 2px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-tab:hover {
+      color: var(--text);
+    }
+    .nav-tab.active {
+      color: #fff;
+      border-bottom-color: var(--primary);
+      background: rgba(124, 58, 237, 0.08);
+    }
+
+    /* Auth Box */
+    .auth-wrapper {
+      max-width: 440px;
+      margin: 32px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0f1117;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .auth-switch button {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 7px;
+    }
+    .auth-switch button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .captcha-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 14px 0 18px;
+      cursor: pointer;
+    }
+    .checkbox-label input {
+      width: auto;
+      margin-top: 2px;
+      accent-color: var(--primary);
+    }
+
+    /* Catalog Grid */
     .catalog-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 20px;
     }
+
     .item-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.15s;
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
-    .item-card:hover { transform: translateY(-2px); border-color: #3b4254; }
+    .item-card:hover {
+      transform: translateY(-2px);
+      border-color: #3f4663;
+    }
+
     .item-img {
       width: 100%;
       height: 200px;
       object-fit: cover;
-      background: #11131a;
+      background: #0f1117;
+      display: block;
     }
+
     .item-body {
       padding: 16px;
-      flex: 1;
       display: flex;
       flex-direction: column;
-    }
-    .item-title {
-      margin: 0 0 6px;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .item-desc {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.4;
       flex: 1;
     }
-    .item-footer {
+
+    .item-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .item-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 14px;
+      flex: 1;
+    }
+
+    .item-meta {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       padding-top: 12px;
       border-top: 1px solid var(--border);
-      font-size: 13px;
+      font-size: 12px;
     }
+
     .qty-badge {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
+      background: var(--primary-soft);
+      color: #c4b5fd;
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 999px;
       font-weight: 600;
     }
-    .qty-badge.empty {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-    }
 
-    .stats-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    .filter-btn {
-      background: var(--card);
+    /* Admin Panel inside Catalog */
+    .admin-box {
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
     }
-    .filter-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .date-range {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .date-range input { width: auto; padding: 5px 8px; font-size: 12px; }
-
-    .kpi-grid {
+    .admin-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
-    .kpi-card {
-      background: var(--card);
+
+    /* Profile Redesigned */
+    .profile-layout {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .profile-card {
+      background: linear-gradient(180deg, #181b26 0%, #14161f 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #7c3aed, #38bdf8);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+      flex-shrink: 0;
+    }
+
+    .profile-title-wrap h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: #c4b5fd;
+      border: 1px solid rgba(124, 58, 237, 0.3);
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-tile {
+      background: #0f1117;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
+      padding: 14px 16px;
     }
-    .kpi-val {
-      font-size: 28px;
-      font-weight: 800;
-      margin-bottom: 4px;
-      color: #fff;
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .kpi-label { font-size: 13px; color: var(--muted); }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .profile-edit-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .profile-edit-field {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .profile-edit-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* FAQ Accordion Section under Profile */
+    .faq-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 28px;
+    }
+
+    .faq-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .faq-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: #0f1117;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-item.open {
+      border-color: rgba(124, 58, 237, 0.55);
+    }
+
+    .faq-question {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      padding: 15px 18px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-radius: 0;
+    }
+
+    .faq-question:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .faq-chevron {
+      color: #a78bfa;
+      font-size: 16px;
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease, padding 0.25s ease;
+      padding: 0 18px;
+      color: #d1d5db;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 260px;
+      padding: 0 18px 16px;
+      border-top: 1px solid rgba(40, 44, 61, 0.6);
+      padding-top: 12px;
+    }
+
+    /* Visits Report */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
 
     .table-wrap {
-      background: var(--card);
+      overflow-x: auto;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      overflow-x: auto;
-      margin-bottom: 28px;
+      margin-bottom: 20px;
     }
-    .table-title {
-      padding: 16px 20px;
-      margin: 0;
-      font-size: 16px;
-      border-bottom: 1px solid var(--border);
-    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
     }
     th, td {
-      padding: 12px 16px;
+      padding: 11px 14px;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
-    th { color: var(--muted); font-weight: 600; background: rgba(0,0,0,0.2); }
-    tr:last-child td { border-bottom: none; }
-
-    .profile-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      max-width: 480px;
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #12141c;
     }
 
-    .modal-overlay {
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: #11131a;
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .footer-tg-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--tg-soft);
+      border: 1px solid rgba(36, 161, 222, 0.35);
+      color: #e0f2fe;
+      padding: 9px 18px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .footer-tg-banner a {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
-      justify-content: center;
       align-items: center;
-      padding: 16px;
-      z-index: 1000;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
     }
-    .modal-overlay.open { display: flex; }
-    .modal {
-      background: var(--card);
+    .modal-backdrop.active {
+      display: flex;
+    }
+    .modal-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 440px;
+      max-width: 560px;
       width: 100%;
-      padding: 24px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal-lg { max-width: 640px; }
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 20px;
-      background: #11131a;
-      padding: 4px;
-      border-radius: 10px;
-    }
-    .auth-tab {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .auth-tab.active { background: var(--card); color: #fff; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .captcha-row {
+      max-height: 82vh;
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
       align-items: center;
     }
-    .legal-check {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-      margin: 14px 0;
-    }
-    .legal-check input { width: auto; margin-top: 2px; }
-    .legal-check a { color: #a78bfa; text-decoration: underline; cursor: pointer; }
-    .error-msg {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 12px;
-      display: none;
-    }
-
-    footer {
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 20px 24px;
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-size: 13.5px;
       line-height: 1.6;
+      color: #d1d5db;
     }
-    footer a { color: #a78bfa; text-decoration: none; margin: 0 8px; cursor: pointer; }
-    footer a:hover { text-decoration: underline; }
 
+    /* Cookie Banner */
     .cookie-banner {
       position: fixed;
       bottom: 16px;
       left: 16px;
       right: 16px;
-      max-width: 960px;
+      max-width: 780px;
       margin: 0 auto;
-      background: #1e2230;
-      border: 1px solid var(--primary);
+      background: #191c26;
+      border: 1px solid rgba(124, 58, 237, 0.5);
       border-radius: 12px;
-      padding: 14px 20px;
+      padding: 14px 18px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      z-index: 900;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 90;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      font-size: 13px;
     }
-    .cookie-banner p { margin: 0; font-size: 13px; color: #e5e7eb; }
-    .hidden { display: none !important; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      margin-top: 10px;
+      color: #c4b5fd;
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <span class="brand-badge">3D PRINT STUDIO</span>
-    <h1>Каталог 3D-изделий</h1>
-  </div>
-  <div id="header-actions">
-    <button class="btn" onclick="openAuthModal('login')">Войти / Регистрация</button>
-  </div>
-</header>
-
-<main>
-  <!-- Экран закрытого каталога -->
-  <section id="locked-view" class="locked-box">
-    <div class="locked-icon">🔒</div>
-    <h2>Закрытый каталог</h2>
-    <p>Просмотр 3D-изделий и остатков доступен только зарегистрированным участникам. Войдите или создайте аккаунт.</p>
-    <button class="btn" onclick="openAuthModal('login')">Войти или зарегистрироваться</button>
-  </section>
-
-  <!-- Основной интерфейс после входа -->
-  <section id="app-view" class="hidden">
-    <div class="tabs">
-      <button class="tab-btn active" id="tab-btn-catalog" onclick="switchTab('catalog')">Каталог моделей</button>
-      <button class="tab-btn" id="tab-btn-profile" onclick="switchTab('profile')">Мой профиль</button>
-      <button class="tab-btn hidden" id="tab-btn-stats" onclick="switchTab('stats')">Отчёт посещений</button>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">3D PRINT STUDIO</span>
+      <span>Каталог 3D-изделий</span>
     </div>
-
-    <!-- Вкладка: Каталог -->
-    <div id="view-catalog">
-      <div id="admin-add-box" class="admin-panel hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>+ Добавить новую 3D-модель</strong>
-          <button class="btn btn-sm btn-secondary" onclick="document.getElementById('add-form-wrap').classList.toggle('hidden')">Свернуть / Развернуть</button>
-        </div>
-        <form id="add-form-wrap" class="admin-form" onsubmit="addItem(event)">
-          <input type="text" id="new-title" placeholder="Название изделия *" required>
-          <input type="text" id="new-desc" placeholder="Описание / размеры / материал">
-          <input type="url" id="new-img" placeholder="Ссылка на фото (https://...)">
-          <input type="number" id="new-qty" value="1" min="0" placeholder="Остаток (шт.)" required>
-          <button type="submit" class="btn">Добавить в каталог</button>
-        </form>
-      </div>
-
-      <div id="catalog-status" style="color: var(--muted); margin-bottom: 16px;">Загрузка каталога...</div>
-      <div id="catalog-grid" class="catalog-grid"></div>
+    <div id="header-user" class="header-user hidden">
+      <span id="header-user-label" class="user-pill">#1 · Гость</span>
+      <button class="btn-secondary" onclick="logout()">Выйти</button>
     </div>
+  </header>
 
-    <!-- Вкладка: Мой профиль -->
-    <div id="view-profile" class="hidden">
-      <div class="profile-card">
-        <h3 style="margin-top:0;">Мой профиль</h3>
-        <p style="font-size:14px; color:var(--muted);">ID участника: <strong id="prof-num" style="color:#fff;">—</strong></p>
-        <p style="font-size:14px; color:var(--muted);">Почта: <strong id="prof-email" style="color:#fff;">—</strong></p>
-        <p style="font-size:14px; color:var(--muted);">Роль: <strong id="prof-role" style="color:#fff;">—</strong></p>
-        <div class="form-group" style="margin-top:16px;">
-          <label>Отображаемый логин / имя</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="prof-username" placeholder="Введите логин">
-            <button class="btn" onclick="saveUsername()">Сохранить</button>
-          </div>
-        </div>
-        <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border);">
-          <button class="btn btn-danger" onclick="logout()">Выйти из аккаунта</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Вкладка: Отчёт посещений (только админ) -->
-    <div id="view-stats" class="hidden">
-      <h3 style="margin-top:0;">Статистика посещений сайта</h3>
-      <div class="stats-filters">
-        <button class="filter-btn active" onclick="setStatsFilter('all', this)">За всё время</button>
-        <button class="filter-btn" onclick="setStatsFilter('today', this)">За сегодня</button>
-        <button class="filter-btn" onclick="setStatsFilter('7d', this)">За 7 дней</button>
-        <button class="filter-btn" onclick="setStatsFilter('30d', this)">За 30 дней</button>
-        <div class="date-range">
-          <span>С:</span>
-          <input type="date" id="date-from">
-          <span>По:</span>
-          <input type="date" id="date-to">
-          <button class="btn btn-sm" onclick="setStatsFilter('custom', this)">Выбрать даты</button>
-        </div>
+  <main>
+    <!-- Auth View -->
+    <section id="auth-section" class="auth-wrapper">
+      <div class="auth-switch">
+        <button id="tab-login-btn" class="active" onclick="switchAuthMode('login')">Вход</button>
+        <button id="tab-reg-btn" onclick="switchAuthMode('register')">Регистрация</button>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpi-total">0</div>
-          <div class="kpi-label">Всего заходов на сайт</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpi-unique">0</div>
-          <div class="kpi-label">Уникальных посетителей</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpi-auth">0</div>
-          <div class="kpi-label">Заходов с аккаунта</div>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <h4 class="table-title">Сводка по каждому человеку (сколько раз заходил)</h4>
-        <table>
-          <thead>
-            <tr>
-              <th>Логин / Почта</th>
-              <th>ID</th>
-              <th>Заходов</th>
-              <th>Последний визит</th>
-            </tr>
-          </thead>
-          <tbody id="summary-tbody"></tbody>
-        </table>
-      </div>
-
-      <div class="table-wrap">
-        <h4 class="table-title">Журнал всех заходов (кто и когда открывал сайт)</h4>
-        <table>
-          <thead>
-            <tr>
-              <th>Дата и время</th>
-              <th>Кто зашёл (Логин)</th>
-              <th>ID</th>
-              <th>Устройство</th>
-            </tr>
-          </thead>
-          <tbody id="logs-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div>
-    <a onclick="openLegalModal('privacy')">Политика конфиденциальности</a> •
-    <a onclick="openLegalModal('terms')">Пользовательское соглашение</a> •
-    <a onclick="openLegalModal('disclaimer')">Отказ от ответственности</a>
-  </div>
-  <div style="margin-top:8px;">
-    © 3D PRINT STUDIO. Материалы каталога носят ознакомительный характер. Изображения и 3D-модели являются интеллектуальной собственностью правообладателя.
-  </div>
-</footer>
-
-<!-- Модальное окно Входа / Регистрации -->
-<div id="auth-modal" class="modal-overlay">
-  <div class="modal">
-    <div id="auth-step-form">
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Вход</button>
-        <button class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Регистрация</button>
-      </div>
-
-      <div id="auth-error" class="error-msg"></div>
-
-      <form onsubmit="handleAuthSubmit(event)">
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
         <div class="form-group">
           <label>Электронная почта (Email)</label>
-          <input type="email" id="auth-email" placeholder="example@mail.ru" required>
-        </div>
-        <div class="form-group">
-          <label>Пароль (минимум 6 символов)</label>
-          <input type="password" id="auth-password" placeholder="••••••••" minlength="6" required>
+          <input type="email" id="auth-email" placeholder="example@mail.ru" required />
         </div>
 
-        <!-- Поля только для регистрации -->
+        <div class="form-group">
+          <label>Пароль</label>
+          <input type="password" id="auth-password" placeholder="Минимум 6 символов" minlength="6" required />
+        </div>
+
         <div id="register-extra" class="hidden">
           <div class="form-group">
-            <label>Ваш логин (необязательно)</label>
-            <input type="text" id="auth-username" placeholder="Как к вам обращаться">
+            <label>Отображаемый логин / имя</label>
+            <input type="text" id="auth-username" placeholder="Например: Алексей" />
           </div>
+
           <div class="form-group">
-            <label id="captcha-label">Решите пример: 2 + 3 = ?</label>
+            <label id="captcha-question">Решите пример: 3 + 4 = ?</label>
             <div class="captcha-row">
-              <input type="number" id="captcha-input" placeholder="Ответ">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="generateCaptcha()" title="Обновить пример">↻</button>
+              <input type="number" id="captcha-answer" placeholder="Ваш ответ" />
+              <button type="button" class="btn-secondary" onclick="generateCaptcha()" title="Обновить пример">↻</button>
             </div>
           </div>
-          <label class="legal-check">
-            <input type="checkbox" id="agree-checkbox">
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="agree-terms" />
             <span>
-              Я принимаю условия <a onclick="openLegalModal('terms')">Пользовательского соглашения</a>, 
-              <a onclick="openLegalModal('privacy')">Политики конфиденциальности</a> и даю согласие на обработку персональных данных.
+              Я соглашаюсь с <a href="#" onclick="openModal('privacy'); return false;">Политикой конфиденциальности</a>,
+              <a href="#" onclick="openModal('terms'); return false;">Пользовательским соглашением</a> и даю согласие на обработку персональных данных.
             </span>
           </label>
         </div>
 
-        <div style="display:flex; gap:8px; margin-top:16px;">
-          <button type="submit" class="btn" style="flex:1;" id="auth-submit-btn">Войти в аккаунт</button>
-          <button type="button" class="btn btn-secondary" onclick="closeAuthModal()">Отмена</button>
-        </div>
+        <button type="submit" id="auth-submit-btn" class="btn-primary" style="width: 100%;">Войти в каталог</button>
+        <div id="auth-status" class="status-msg"></div>
       </form>
-    </div>
 
-    <!-- Шаг подтверждения кода с почты -->
-    <div id="auth-step-otp" class="hidden">
-      <h3 style="margin-top:0;">Подтверждение почты</h3>
-      <p style="font-size:14px; color:var(--muted);">
-        Код подтверждения отправлен на <strong id="otp-email-display" style="color:#fff;"></strong>. Введите его ниже:
-      </p>
-      <div id="otp-error" class="error-msg"></div>
-      <form onsubmit="verifyOtpCode(event)">
+      <!-- OTP Verification Step -->
+      <div id="otp-box" class="hidden" style="margin-top: 16px;">
         <div class="form-group">
-          <input type="text" id="otp-code-input" placeholder="Введите код из письма" required style="text-align:center; font-size:18px; letter-spacing:3px;">
+          <label>Введите 6-значный код из письма</label>
+          <input type="text" id="otp-code" placeholder="123456" maxlength="6" />
         </div>
-        <div style="display:flex; gap:8px;">
-          <button type="submit" class="btn" style="flex:1;">Подтвердить почту</button>
-          <button type="button" class="btn btn-secondary" onclick="backToAuthForm()">Назад</button>
+        <button class="btn-primary" style="width: 100%;" onclick="verifyOtpCode()">Подтвердить регистрацию</button>
+      </div>
+    </section>
+
+    <!-- App View -->
+    <section id="app-section" class="hidden">
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="catalog" onclick="switchTab('catalog')">Каталог моделей</button>
+        <button class="nav-tab" data-tab="profile" onclick="switchTab('profile')">Мой профиль</button>
+        <button class="nav-tab hidden" id="nav-visits-btn" data-tab="visits" onclick="switchTab('visits')">Отчет посещений</button>
+      </nav>
+
+      <!-- Catalog Tab -->
+      <div id="tab-catalog">
+        <div id="admin-add-panel" class="admin-box hidden">
+          <h3 style="margin: 0 0 14px; font-size: 16px;">Добавить изделие в каталог</h3>
+          <form onsubmit="addCatalogItem(event)">
+            <div class="admin-grid">
+              <input type="text" id="item-title" placeholder="Название изделия" required />
+              <input type="url" id="item-img" placeholder="Ссылка на изображение (URL)" />
+              <input type="number" id="item-qty" placeholder="Количество (шт.)" value="1" min="0" />
+            </div>
+            <div style="margin-bottom: 12px;">
+              <textarea id="item-desc" rows="2" placeholder="Описание модели, размеры, особенности..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Добавить в каталог</button>
+          </form>
         </div>
-      </form>
-    </div>
-  </div>
-</div>
 
-<!-- Модальное окно Юридических документов -->
-<div id="legal-modal" class="modal-overlay">
-  <div class="modal modal-lg">
-    <h3 id="legal-title" style="margin-top:0;">Документ</h3>
-    <div id="legal-content" style="font-size:13px; color:#d1d5db; line-height:1.6; max-height:60vh; overflow-y:auto; padding-right:8px;"></div>
-    <div style="margin-top:20px; text-align:right;">
-      <button class="btn" onclick="document.getElementById('legal-modal').classList.remove('open')">Закрыть</button>
-    </div>
-  </div>
-</div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </div>
 
-<!-- Баннер Cookie -->
-<div id="cookie-banner" class="cookie-banner hidden">
-  <p>Мы используем файлы cookie и локальное хранилище браузера (localStorage) для сохранения вашей авторизации и защиты сайта от перегрузок.</p>
-  <button class="btn btn-sm" onclick="acceptCookies()">Понятно</button>
-</div>
-
-<script>
-  const SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlZmdrenVhb2hhd2N5aXJycGFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNzgwMTYsImV4cCI6MjExMzc1NDAxNn0.XoOcKwHMti4Av__GbyZe0iOsJ7vA0GXtpWLziDsoebI'; // Вставьте ваш полный anon public ключ из Project Settings -> API
-  const ADMIN_EMAIL = 'artemka130510@gmail.com';
-
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-      storage: window.localStorage
-    }
-  });
-
-  let currentUser = null;
-  let currentProfile = null;
-  let authMode = 'login';
-  let captchaAnswer = 0;
-  let allVisitsCache = [];
-  let visitLoggedThisLoad = false;
-
-  // Юридические тексты
-  const LEGAL_DOCS = {
-    privacy: {
-      title: 'Политика конфиденциальности и обработки персональных данных',
-      html: `
-        <p><strong>1. Общие положения</strong><br>Настоящая Политика определяет порядок обработки и защиты персональных данных пользователей сайта 3D PRINT STUDIO в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».</p>
-        <p><strong>2. Какие данные мы собираем</strong><br>При регистрации и использовании каталога обрабатываются: адрес электронной почты (Email), выбранный пользователем логин, технический идентификатор сессии и сведения об устройстве/браузере при посещении страниц.</p>
-        <p><strong>3. Цели обработки</strong><br>Данные используются исключительно для предоставления доступа к закрытому каталогу 3D-изделий, идентификации участника, обеспечения безопасности сайта и ведения внутренней статистики посещаемости.</p>
-        <p><strong>4. Передача и хранение данных</strong><br>Персональные данные не передаются третьим лицам и не используются для рекламных рассылок. Пользователь вправе отозвать согласие и удалить свой аккаунт, обратившись к администратору сайта.</p>
-      `
-    },
-    terms: {
-      title: 'Пользовательское соглашение',
-      html: `
-        <p><strong>1. Предмет соглашения</strong><br>Сайт 3D PRINT STUDIO предоставляет зарегистрированным пользователям доступ к информационному каталогу 3D-печатных изделий и актуальным остаткам.</p>
-        <p><strong>2. Правила использования</strong><br>Пользователь обязуется не использовать автоматизированные скрипты (парсеры, боты) для массовой загрузки страниц и не передавать данные своей учётной записи третьим лицам.</p>
-        <p><strong>3. Интеллектуальная собственность</strong><br>Все фотографии, описания, артикулы и 3D-модели, представленные в каталоге, являются интеллектуальной собственностью 3D PRINT STUDIO. Копирование и коммерческое использование без разрешения запрещены.</p>
-      `
-    },
-    disclaimer: {
-      title: 'Отказ от ответственности',
-      html: `
-        <p>Информация, размещённая в каталоге 3D PRINT STUDIO, носит исключительно справочно-ознакомительный характер и ни при каких условиях не является публичной офертой, определяемой положениями статьи 437 Гражданского кодекса РФ.</p>
-        <p>Администрация сайта оставляет за собой право изменять ассортимент, характеристики и количество остатков изделий без предварительного уведомления.</p>
-      `
-    }
-  };
-
-  function openLegalModal(type) {
-    const doc = LEGAL_DOCS[type];
-    if (!doc) return;
-    document.getElementById('legal-title').textContent = doc.title;
-    document.getElementById('legal-content').innerHTML = doc.html;
-    document.getElementById('legal-modal').classList.add('open');
-  }
-
-  // Cookie баннер
-  function initCookieBanner() {
-    if (!localStorage.getItem('cookie_consent_ok')) {
-      document.getElementById('cookie-banner').classList.remove('hidden');
-    }
-  }
-  function acceptCookies() {
-    localStorage.setItem('cookie_consent_ok', '1');
-    document.getElementById('cookie-banner').classList.add('hidden');
-  }
-
-  // Капча
-  function generateCaptcha() {
-    const a = Math.floor(Math.random() * 9) + 1;
-    const b = Math.floor(Math.random() * 9) + 1;
-    captchaAnswer = a + b;
-    document.getElementById('captcha-label').textContent = `Проверка от ботов: сколько будет ${a} + ${b}?`;
-    document.getElementById('captcha-input').value = '';
-  }
-
-  // Модалка авторизации
-  function openAuthModal(mode = 'login') {
-    switchAuthMode(mode);
-    document.getElementById('auth-step-form').classList.remove('hidden');
-    document.getElementById('auth-step-otp').classList.add('hidden');
-    document.getElementById('auth-error').style.display = 'none';
-    document.getElementById('auth-modal').classList.add('open');
-  }
-
-  function closeAuthModal() {
-    document.getElementById('auth-modal').classList.remove('open');
-  }
-
-  function switchAuthMode(mode) {
-    authMode = mode;
-    document.getElementById('auth-error').style.display = 'none';
-    document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-    document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-    document.getElementById('register-extra').classList.toggle('hidden', mode !== 'register');
-    document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Войти в аккаунт' : 'Создать аккаунт';
-    if (mode === 'register') generateCaptcha();
-  }
-
-  function showAuthError(msg) {
-    const el = document.getElementById('auth-error');
-    el.textContent = msg;
-    el.style.display = 'block';
-  }
-
-  async function handleAuthSubmit(e) {
-    e.preventDefault();
-    document.getElementById('auth-error').style.display = 'none';
-
-    const email = document.getElementById('auth-email').value.trim();
-    const password = document.getElementById('auth-password').value;
-
-    if (authMode === 'register') {
-      const userCaptcha = parseInt(document.getElementById('captcha-input').value, 10);
-      if (userCaptcha !== captchaAnswer) {
-        showAuthError('Неверный ответ на математический пример. Попробуйте снова.');
-        generateCaptcha();
-        return;
-      }
-      if (!document.getElementById('agree-checkbox').checked) {
-        showAuthError('Необходимо принять условия соглашения и политики конфиденциальности.');
-        return;
-      }
-
-      const username = document.getElementById('auth-username').value.trim();
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { username } }
-      });
-
-      if (error) {
-        showAuthError(error.message);
-        return;
-      }
-
-      if (data.session) {
-        closeAuthModal();
-      } else {
-        document.getElementById('otp-email-display').textContent = email;
-        document.getElementById('auth-step-form').classList.add('hidden');
-        document.getElementById('auth-step-otp').classList.remove('hidden');
-      }
-    } else {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showAuthError('Неверная почта или пароль: ' + error.message);
-        return;
-      }
-      closeAuthModal();
-    }
-  }
-
-  async function verifyOtpCode(e) {
-    e.preventDefault();
-    const email = document.getElementById('auth-email').value.trim();
-    const token = document.getElementById('otp-code-input').value.trim();
-    const errEl = document.getElementById('otp-error');
-    errEl.style.display = 'none';
-
-    const { error } = await sb.auth.verifyOtp({ email, token, type: 'signup' });
-    if (error) {
-      errEl.textContent = 'Ошибка проверки кода: ' + error.message;
-      errEl.style.display = 'block';
-      return;
-    }
-    closeAuthModal();
-  }
-
-  function backToAuthForm() {
-    document.getElementById('auth-step-otp').classList.add('hidden');
-    document.getElementById('auth-step-form').classList.remove('hidden');
-  }
-
-  async function logout() {
-    await sb.auth.signOut();
-  }
-
-  // Учёт посещений (таблица visits)
-  function getVisitorKey() {
-    let key = localStorage.getItem('visitor_unique_key');
-    if (!key) {
-      key = 'v_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
-      localStorage.setItem('visitor_unique_key', key);
-    }
-    return key;
-  }
-
-  function getDeviceLabel() {
-    const ua = navigator.userAgent;
-    if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS (Mobile)';
-    if (/Android/i.test(ua)) return 'Android (Mobile)';
-    if (/Windows/i.test(ua)) return 'Windows PC';
-    if (/Mac/i.test(ua)) return 'Mac';
-    return 'Браузер';
-  }
-
-  async function recordVisit(user, profile) {
-    if (visitLoggedThisLoad) return;
-    visitLoggedThisLoad = true;
-    try {
-      await sb.from('visits').insert({
-        visitor_key: getVisitorKey(),
-        user_email: user ? user.email : null,
-        user_num: profile ? profile.user_num : null,
-        device: getDeviceLabel()
-      });
-    } catch (e) {
-      console.warn('Visit log skipped', e);
-    }
-  }
-
-  // Профиль пользователя (таблица profiles)
-  async function ensureProfile(user) {
-    let { data: prof } = await sb
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (!prof) {
-      const metaName = user.user_metadata?.username || '';
-      const role = user.email === ADMIN_EMAIL ? 'admin' : 'worker';
-      const { data: inserted } = await sb
-        .from('profiles')
-        .insert({
-          id: user.id,
-          email: user.email,
-          role: role,
-          username: metaName
-        })
-        .select()
-        .single();
-      prof = inserted;
-    }
-    return prof;
-  }
-
-  function isAdmin() {
-    return currentUser && (currentUser.email === ADMIN_EMAIL || currentProfile?.role === 'admin');
-  }
-
-  // Переключение интерфейса при входе / выходе
-  async function onUserSignedIn(user) {
-    currentUser = user;
-    currentProfile = await ensureProfile(user);
-
-    document.getElementById('locked-view').classList.add('hidden');
-    document.getElementById('app-view').classList.remove('hidden');
-
-    const displayName = currentProfile?.username || user.email;
-    document.getElementById('header-actions').innerHTML = `
-      <span style="font-size:13px; color:var(--muted); margin-right:10px;">
-        #${currentProfile?.user_num || '?'} • <strong style="color:#fff;">${escapeHtml(displayName)}</strong>
-      </span>
-      <button class="btn btn-secondary btn-sm" onclick="logout()">Выйти</button>
-    `;
-
-    document.getElementById('prof-num').textContent = '#' + (currentProfile?.user_num || '—');
-    document.getElementById('prof-email').textContent = user.email;
-    document.getElementById('prof-role').textContent = isAdmin() ? 'Администратор' : 'Участник';
-    document.getElementById('prof-username').value = currentProfile?.username || '';
-
-    if (isAdmin()) {
-      document.getElementById('admin-add-box').classList.remove('hidden');
-      document.getElementById('tab-btn-stats').classList.remove('hidden');
-    } else {
-      document.getElementById('admin-add-box').classList.add('hidden');
-      document.getElementById('tab-btn-stats').classList.add('hidden');
-    }
-
-    await recordVisit(user, currentProfile);
-    await loadCatalog();
-  }
-
-  function onUserSignedOut() {
-    currentUser = null;
-    currentProfile = null;
-    document.getElementById('locked-view').classList.remove('hidden');
-    document.getElementById('app-view').classList.add('hidden');
-    document.getElementById('header-actions').innerHTML = `
-      <button class="btn" onclick="openAuthModal('login')">Войти / Регистрация</button>
-    `;
-    recordVisit(null, null);
-  }
-
-  // Вкладки
-  function switchTab(tab) {
-    ['catalog', 'profile', 'stats'].forEach(name => {
-      document.getElementById('view-' + name).classList.toggle('hidden', name !== tab);
-      const btn = document.getElementById('tab-btn-' + name);
-      if (btn) btn.classList.toggle('active', name === tab);
-    });
-    if (tab === 'stats' && isAdmin()) loadStats();
-  }
-
-  async function saveUsername() {
-    if (!currentUser) return;
-    const username = document.getElementById('prof-username').value.trim();
-    const { error } = await sb
-      .from('profiles')
-      .update({ username })
-      .eq('id', currentUser.id);
-    if (!error) {
-      currentProfile.username = username;
-      alert('Логин обновлён!');
-      onUserSignedIn(currentUser);
-    }
-  }
-
-  // Каталог изделий (таблица items)
-  async function loadCatalog() {
-    const statusEl = document.getElementById('catalog-status');
-    const gridEl = document.getElementById('catalog-grid');
-    statusEl.textContent = 'Загрузка каталога...';
-
-    const { data: items, error } = await sb
-      .from('items')
-      .select('*')
-      .order('id', { ascending: false });
-
-    if (error) {
-      statusEl.textContent = 'Ошибка загрузки каталога: ' + error.message;
-      return;
-    }
-
-    if (!items || items.length === 0) {
-      statusEl.textContent = 'В каталоге пока нет моделей.';
-      gridEl.innerHTML = '';
-      return;
-    }
-
-    statusEl.textContent = `Всего моделей в каталоге: ${items.length}`;
-    const admin = isAdmin();
-
-    gridEl.innerHTML = items.map(item => {
-      const qty = item.quantity ?? 0;
-      const imgUrl = item.image_url || 'https://placehold.co/600x400/181b24/9ca3af?text=3D+Model';
-      return `
-        <div class="item-card">
-          <img class="item-img" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" onerror="this.src='https://placehold.co/600x400/181b24/9ca3af?text=3D+Model'">
-          <div class="item-body">
-            <h3 class="item-title">${escapeHtml(item.title)}</h3>
-            <p class="item-desc">${escapeHtml(item.description || 'Без описания')}</p>
-            <div class="item-footer">
-              <span class="qty-badge ${qty === 0 ? 'empty' : ''}">В наличии: ${qty} шт.</span>
-              ${admin ? `
-                <div style="display:flex; gap:4px;">
-                  <button class="btn btn-secondary btn-sm" onclick="updateQty(${item.id}, ${qty - 1})">-1</button>
-                  <button class="btn btn-secondary btn-sm" onclick="updateQty(${item.id}, ${qty + 1})">+1</button>
-                  <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">✕</button>
+      <!-- Profile Tab -->
+      <div id="tab-profile" class="hidden">
+        <div class="profile-layout">
+          <div class="profile-card">
+            <div class="profile-top">
+              <div class="profile-identity">
+                <div id="profile-avatar" class="avatar-circle">U</div>
+                <div class="profile-title-wrap">
+                  <h2 id="profile-display-title">Мой профиль</h2>
+                  <span id="profile-role-badge" class="role-badge">Участник</span>
                 </div>
-              ` : ''}
+              </div>
+              <button class="btn-danger" onclick="logout()">Выйти из аккаунта</button>
+            </div>
+
+            <div class="profile-stats-grid">
+              <div class="stat-tile">
+                <div class="stat-label">ID участника</div>
+                <div id="profile-num" class="stat-value">#1</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Электронная почта</div>
+                <div id="profile-email" class="stat-value">—</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Статус доступа</div>
+                <div class="stat-value" style="color: #34d399;">Активен (QR-каталог)</div>
+              </div>
+            </div>
+
+            <div class="profile-edit-row">
+              <div class="profile-edit-field">
+                <label for="profile-username-input">Отображаемый логин / имя</label>
+                <input type="text" id="profile-username-input" placeholder="Введите ваш логин" />
+              </div>
+              <button class="btn-primary" onclick="saveUsername()">Сохранить имя</button>
+            </div>
+            <div id="profile-status" class="status-msg"></div>
+          </div>
+
+          <!-- FAQ Accordion Tabs -->
+          <div class="faq-section">
+            <div class="faq-header">
+              <div>
+                <h3>Частые вопросы и условия заказа</h3>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">Нажмите на интересующий вопрос, чтобы посмотреть ответ</p>
+              </div>
+              <a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer" class="btn-tg">
+                <span>Задать вопрос в Telegram</span>
+              </a>
+            </div>
+
+            <div class="faq-list">
+              <div class="faq-item open">
+                <button type="button" class="faq-question" onclick="toggleFaq(this)">
+                  <span>Можно ли заказать товар с доставкой?</span>
+                  <span class="faq-chevron">▼</span>
+                </button>
+                <div class="faq-answer">
+                  Товар в данный момент можно заказать через <strong>Telegram</strong> (<a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer">@MalonePy</a>) или <strong>Авито</strong>. Напишите нам, чтобы подобрать удобный способ отправки.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" onclick="toggleFaq(this)">
+                  <span>Можно ли заказать печать своей 3D-модели?</span>
+                  <span class="faq-chevron">▼</span>
+                </button>
+                <div class="faq-answer">
+                  Да, принимаю <strong>STL-файлы</strong> для 3D-печати. Итоговую стоимость и все детали заказа обсуждаем индивидуально в личных сообщениях в <a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer">Telegram (@MalonePy)</a>.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" onclick="toggleFaq(this)">
+                  <span>Из какого пластика печатаются изделия и можно ли выбрать цвет?</span>
+                  <span class="faq-chevron">▼</span>
+                </button>
+                <div class="faq-answer">
+                  Печать выполняется качественными пластиками <strong>PLA</strong> и <strong>PETG</strong>. Доступные цвета и тип материала для вашего изделия выбираются индивидуально — всё это можно обсудить в личных сообщениях в <a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer">Telegram (@MalonePy)</a>.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" onclick="toggleFaq(this)">
+                  <span>Сколько времени занимает изготовление заказа?</span>
+                  <span class="faq-chevron">▼</span>
+                </button>
+                <div class="faq-answer">
+                  Срок изготовления на заказ составляет <strong>до 1 недели</strong> — точное время зависит от количества изделий и их размеров. Уточнить актуальную загруженность и сроки можно в <a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer">Telegram (@MalonePy)</a>.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-question" onclick="toggleFaq(this)">
+                  <span>Как происходит оплата и возможен ли самовывоз?</span>
+                  <span class="faq-chevron">▼</span>
+                </button>
+                <div class="faq-answer">
+                  Доступна оплата <strong>наличными при самовывозе в Новосибирске</strong>, а также <strong>переводом</strong>. Если оформляете заказ с доставкой — условия оплаты уточните в <a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer">Telegram (@MalonePy)</a>. Оформление и оплата доставки через СДЭК прямо на сайте сейчас находятся в разработке.
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      `;
-    }).join('');
-  }
+      </div>
 
-  async function addItem(e) {
-    e.preventDefault();
-    const title = document.getElementById('new-title').value.trim();
-    const description = document.getElementById('new-desc').value.trim();
-    const image_url = document.getElementById('new-img').value.trim();
-    const quantity = parseInt(document.getElementById('new-qty').value, 10) || 0;
+      <!-- Visits Tab (Admin Only) -->
+      <div id="tab-visits" class="hidden">
+        <div class="filter-bar">
+          <button class="btn-secondary" onclick="filterVisits('today')">За сегодня</button>
+          <button class="btn-secondary" onclick="filterVisits('7d')">За 7 дней</button>
+          <button class="btn-secondary" onclick="filterVisits('30d')">За 30 дней</button>
+          <button class="btn-secondary" onclick="filterVisits('all')">За всё время</button>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <span style="font-size: 12px; color: var(--muted);">С:</span>
+            <input type="date" id="date-from" style="width: auto; padding: 6px 10px;" />
+            <span style="font-size: 12px; color: var(--muted);">По:</span>
+            <input type="date" id="date-to" style="width: auto; padding: 6px 10px;" />
+            <button class="btn-primary" onclick="filterVisits('range')">Показать</button>
+          </div>
+        </div>
 
-    const { error } = await sb.from('items').insert({ title, description, image_url, quantity });
-    if (error) {
-      alert('Ошибка добавления: ' + error.message);
-      return;
+        <h3 style="margin: 0 0 12px; font-size: 16px;">Сводка по участникам</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Всего визитов</th>
+                <th>Последний визит</th>
+              </tr>
+            </thead>
+            <tbody id="visits-summary-body"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin: 0 0 12px; font-size: 16px;">Журнал заходов</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата и время</th>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Устройство</th>
+              </tr>
+            </thead>
+            <tbody id="visits-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-tg-banner">
+      <span>Остались вопросы по заказу, доставке или 3D-печати? Пишите в Telegram:</span>
+      <a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer">@MalonePy</a>
+    </div>
+
+    <div class="footer-links">
+      <a href="#" onclick="openModal('privacy'); return false;">Политика конфиденциальности</a>
+      <span>·</span>
+      <a href="#" onclick="openModal('terms'); return false;">Пользовательское соглашение</a>
+      <span>·</span>
+      <a href="#" onclick="openModal('disclaimer'); return false;">Отказ от ответственности</a>
+      <span>·</span>
+      <a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer">Поддержка в Telegram (@MalonePy)</a>
+    </div>
+    <div>
+      © 3D PRINT STUDIO. Материалы каталога носят ознакомительный характер. Изображения и 3D-модели являются интеллектуальной собственностью правообладателя.
+    </div>
+  </footer>
+
+  <!-- Cookie Banner -->
+  <div id="cookie-banner" class="cookie-banner">
+    <span>Мы используем файлы cookie и локальное хранилище браузера для сохранения вашей авторизации и защиты сайта от перегрузок.</span>
+    <button class="btn-primary" onclick="acceptCookies()">Понятно</button>
+  </div>
+
+  <!-- Legal Modal -->
+  <div id="legal-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title" style="margin: 0; font-size: 16px;">Документ</h3>
+        <button class="btn-secondary" style="padding: 5px 10px;" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // НАСТРОЙКИ SUPABASE (ВСТАВЬТЕ ВАШ ANON KEY)
+    // ==========================================
+    const SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co';
+    const SUPABASE_ANON_KEY = 'ВСТАВЬТЕ_СЮДА_ВАШ_ПОЛНЫЙ_ANON_PUBLIC_KEY';
+    const ADMIN_EMAIL = 'artemka130510@gmail.com';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storage: window.localStorage
+      }
+    });
+
+    let authMode = 'login';
+    let captchaResult = 0;
+    let currentUser = null;
+    let currentProfile = null;
+    let allVisits = [];
+
+    // FAQ Accordion Toggle
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
     }
-    e.target.reset();
-    document.getElementById('new-qty').value = 1;
-    loadCatalog();
-  }
 
-  async function updateQty(id, newQty) {
-    if (newQty < 0) return;
-    await sb.from('items').update({ quantity: newQty }).eq('id', id);
-    loadCatalog();
-  }
-
-  async function deleteItem(id) {
-    if (!confirm('Удалить эту модель из каталога?')) return;
-    await sb.from('items').delete().eq('id', id);
-    loadCatalog();
-  }
-
-  // Статистика посещений (таблица visits)
-  async function loadStats() {
-    const { data, error } = await sb
-      .from('visits')
-      .select('*')
-      .order('visited_at', { ascending: false })
-      .limit(2000);
-
-    if (error) {
-      alert('Ошибка загрузки статистики: ' + error.message);
-      return;
+    // Cookies
+    if (localStorage.getItem('cookies_accepted')) {
+      document.getElementById('cookie-banner').classList.add('hidden');
     }
-    allVisitsCache = data || [];
-    renderStats(allVisitsCache);
-  }
+    function acceptCookies() {
+      localStorage.setItem('cookies_accepted', 'true');
+      document.getElementById('cookie-banner').classList.add('hidden');
+    }
 
-  function setStatsFilter(mode, btn) {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    if (btn && btn.classList.contains('filter-btn')) btn.classList.add('active');
+    // Legal Modals
+    const LEGAL_TEXTS = {
+      privacy: {
+        title: 'Политика конфиденциальности (152-ФЗ)',
+        html: '<p>Настоящая Политика определяет порядок обработки и защиты персональных данных пользователей каталога <strong>3D PRINT STUDIO</strong>.</p><p>При регистрации мы запрашиваем адрес электронной почты и отображаемое имя исключительно для предоставления доступа к закрытому каталогу и обратной связи по заказам.</p><p>Данные не передаются третьим лицам и защищены средствами аутентификации Supabase.</p>'
+      },
+      terms: {
+        title: 'Пользовательское соглашение',
+        html: '<p>Каталог предназначен для ознакомления покупателей с ассортиментом изделий 3D-печати.</p><p>Запрещается автоматический сбор данных, попытки перегрузки сервера и копирование материалов каталога без согласия владельца (<a href="https://t.me/MalonePy" target="_blank">@MalonePy</a>).</p>'
+      },
+      disclaimer: {
+        title: 'Отказ от ответственности',
+        html: '<p>Информация в каталоге носит справочный характер и не является публичной офертой в смысле ст. 437 ГК РФ.</p><p>Оттенок пластика и текстура слоёв FDM-печати могут незначительно отличаться от фотографий. Актуальные сроки и наличие уточняйте в Telegram: <a href="https://t.me/MalonePy" target="_blank">@MalonePy</a>.</p>'
+      }
+    };
 
-    const now = new Date();
-    let filtered = allVisitsCache;
+    function openModal(key) {
+      const doc = LEGAL_TEXTS[key];
+      if (!doc) return;
+      document.getElementById('modal-title').textContent = doc.title;
+      document.getElementById('modal-body').innerHTML = doc.html;
+      document.getElementById('legal-modal').classList.add('active');
+    }
 
-    if (mode === 'today') {
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      filtered = allVisitsCache.filter(v => new Date(v.visited_at) >= start);
-    } else if (mode === '7d') {
-      const start = new Date(now.getTime() - 7 * 86400000);
-      filtered = allVisitsCache.filter(v => new Date(v.visited_at) >= start);
-    } else if (mode === '30d') {
-      const start = new Date(now.getTime() - 30 * 86400000);
-      filtered = allVisitsCache.filter(v => new Date(v.visited_at) >= start);
-    } else if (mode === 'custom') {
-      const from = document.getElementById('date-from').value;
-      const to = document.getElementById('date-to').value;
-      filtered = allVisitsCache.filter(v => {
-        const d = new Date(v.visited_at);
-        if (from && d < new Date(from + 'T00:00:00')) return false;
-        if (to && d > new Date(to + 'T23:59:59')) return false;
-        return true;
+    function closeModal() {
+      document.getElementById('legal-modal').classList.remove('active');
+    }
+
+    // Captcha
+    function generateCaptcha() {
+      const a = Math.floor(Math.random() * 10) + 1;
+      const b = Math.floor(Math.random() * 10) + 1;
+      captchaResult = a + b;
+      document.getElementById('captcha-question').textContent = `Решите пример: ${a} + ${b} = ?`;
+      document.getElementById('captcha-answer').value = '';
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tab-login-btn').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-reg-btn').classList.toggle('active', mode === 'register');
+      document.getElementById('register-extra').classList.toggle('hidden', mode === 'login');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Войти в каталог' : 'Зарегистрироваться';
+      document.getElementById('auth-status').textContent = '';
+      if (mode === 'register') generateCaptcha();
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const statusEl = document.getElementById('auth-status');
+      statusEl.textContent = 'Подождите...';
+
+      if (authMode === 'register') {
+        const userAns = parseInt(document.getElementById('captcha-answer').value, 10);
+        if (userAns !== captchaResult) {
+          statusEl.textContent = 'Неверный ответ на математический пример!';
+          generateCaptcha();
+          return;
+        }
+        if (!document.getElementById('agree-terms').checked) {
+          statusEl.textContent = 'Необходимо принять условия соглашений.';
+          return;
+        }
+
+        const username = document.getElementById('auth-username').value.trim() || email.split('@')[0];
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { username } }
+        });
+
+        if (error) {
+          statusEl.textContent = 'Ошибка регистрации: ' + error.message;
+          return;
+        }
+
+        if (data.session) {
+          await onSignedIn(data.session.user);
+        } else {
+          statusEl.textContent = 'Код подтверждения отправлен на почту! Введите его ниже.';
+          document.getElementById('otp-box').classList.remove('hidden');
+        }
+      } else {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          statusEl.textContent = 'Ошибка входа: ' + error.message;
+          return;
+        }
+        if (data.session) {
+          await onSignedIn(data.session.user);
+        }
+      }
+    }
+
+    async function verifyOtpCode() {
+      const email = document.getElementById('auth-email').value.trim();
+      const token = document.getElementById('otp-code').value.trim();
+      const statusEl = document.getElementById('auth-status');
+
+      const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'signup' });
+      if (error) {
+        statusEl.textContent = 'Неверный код: ' + error.message;
+        return;
+      }
+      if (data.session) {
+        document.getElementById('otp-box').classList.add('hidden');
+        await onSignedIn(data.session.user);
+      }
+    }
+
+    async function onSignedIn(user) {
+      currentUser = user;
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('app-section').classList.remove('hidden');
+      document.getElementById('header-user').classList.remove('hidden');
+
+      await loadOrCreateProfile(user);
+      await recordVisit(user);
+      await loadCatalog();
+
+      const isAdmin = user.email === ADMIN_EMAIL || currentProfile?.role === 'admin';
+      document.getElementById('admin-add-panel').classList.toggle('hidden', !isAdmin);
+      document.getElementById('nav-visits-btn').classList.toggle('hidden', !isAdmin);
+
+      if (isAdmin) {
+        await loadVisits();
+      }
+    }
+
+    async function loadOrCreateProfile(user) {
+      let { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (!prof) {
+        const defaultName = user.user_metadata?.username || user.email.split('@')[0];
+        const role = user.email === ADMIN_EMAIL ? 'admin' : 'worker';
+        const { data: inserted } = await sb
+          .from('profiles')
+          .insert({ id: user.id, email: user.email, username: defaultName, role })
+          .select()
+          .single();
+        prof = inserted;
+      }
+      currentProfile = prof;
+
+      const num = prof?.user_num || '—';
+      const displayName = prof?.username || user.email.split('@')[0];
+      const isAdmin = user.email === ADMIN_EMAIL || prof?.role === 'admin';
+
+      document.getElementById('header-user-label').textContent = `#${num} · ${displayName}`;
+      document.getElementById('profile-num').textContent = `#${num}`;
+      document.getElementById('profile-email').textContent = user.email;
+      document.getElementById('profile-username-input').value = displayName;
+      document.getElementById('profile-display-title').textContent = displayName;
+      document.getElementById('profile-avatar').textContent = displayName.charAt(0).toUpperCase();
+      document.getElementById('profile-role-badge').textContent = isAdmin ? 'Администратор' : 'Участник';
+    }
+
+    async function saveUsername() {
+      const newName = document.getElementById('profile-username-input').value.trim();
+      if (!newName || !currentUser) return;
+      const { error } = await sb.from('profiles').update({ username: newName }).eq('id', currentUser.id);
+      const statusEl = document.getElementById('profile-status');
+      if (error) {
+        statusEl.textContent = 'Ошибка сохранения: ' + error.message;
+      } else {
+        statusEl.textContent = 'Имя профиля успешно обновлено!';
+        await loadOrCreateProfile(currentUser);
+      }
+    }
+
+    async function recordVisit(user) {
+      if (sessionStorage.getItem('visit_logged_' + user.id)) return;
+      let visitorKey = localStorage.getItem('visitor_key');
+      if (!visitorKey) {
+        visitorKey = 'vk_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('visitor_key', visitorKey);
+      }
+      await sb.from('visits').insert({
+        visitor_key: visitorKey,
+        user_email: user.email,
+        user_num: currentProfile?.user_num || null,
+        device: navigator.userAgent.slice(0, 120)
       });
+      sessionStorage.setItem('visit_logged_' + user.id, '1');
     }
 
-    renderStats(filtered);
-  }
-
-  function renderStats(visits) {
-    document.getElementById('kpi-total').textContent = visits.length;
-    const uniqueVisitors = new Set(visits.map(v => v.user_email || v.visitor_key)).size;
-    document.getElementById('kpi-unique').textContent = uniqueVisitors;
-    const authVisits = visits.filter(v => v.user_email).length;
-    document.getElementById('kpi-auth').textContent = authVisits;
-
-    // Сводка по людям
-    const byPerson = {};
-    visits.forEach(v => {
-      const key = v.user_email || ('Гость (' + (v.visitor_key || 'неизвестно') + ')');
-      if (!byPerson[key]) {
-        byPerson[key] = { label: key, num: v.user_num ? '#' + v.user_num : '—', count: 0, last: v.visited_at };
+    async function loadCatalog() {
+      const { data: items, error } = await sb.from('items').select('*').order('id', { ascending: false });
+      const grid = document.getElementById('catalog-grid');
+      if (error) {
+        grid.innerHTML = `<p style="color: var(--muted);">Не удалось загрузить каталог: ${error.message}</p>`;
+        return;
       }
-      byPerson[key].count++;
-      if (new Date(v.visited_at) > new Date(byPerson[key].last)) {
-        byPerson[key].last = v.visited_at;
+      if (!items || items.length === 0) {
+        grid.innerHTML = `<p style="color: var(--muted);">В каталоге пока нет добавленных изделий.</p>`;
+        return;
       }
-    });
 
-    const summaryRows = Object.values(byPerson).sort((a, b) => b.count - a.count);
-    document.getElementById('summary-tbody').innerHTML = summaryRows.map(r => `
-      <tr>
-        <td>${escapeHtml(r.label)}</td>
-        <td>${escapeHtml(r.num)}</td>
-        <td><strong>${r.count}</strong></td>
-        <td>${new Date(r.last).toLocaleString('ru-RU')}</td>
-      </tr>
-    `).join('') || '<tr><td colspan="4" style="color:var(--muted);">Нет данных за выбранный период</td></tr>';
-
-    // Журнал заходов
-    document.getElementById('logs-tbody').innerHTML = visits.slice(0, 200).map(v => `
-      <tr>
-        <td>${new Date(v.visited_at).toLocaleString('ru-RU')}</td>
-        <td>${escapeHtml(v.user_email || 'Гость (не вошёл)')}</td>
-        <td>${v.user_num ? '#' + v.user_num : '—'}</td>
-        <td>${escapeHtml(v.device || '—')}</td>
-      </tr>
-    `).join('') || '<tr><td colspan="4" style="color:var(--muted);">Заходов не найдено</td></tr>';
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  // Инициализация сессии при открытии сайта
-  document.addEventListener('DOMContentLoaded', async () => {
-    initCookieBanner();
-
-    const { data: { session } } = await sb.auth.getSession();
-    if (session?.user) {
-      await onUserSignedIn(session.user);
-    } else {
-      onUserSignedOut();
+      const isAdmin = currentUser?.email === ADMIN_EMAIL || currentProfile?.role === 'admin';
+      grid.innerHTML = items
+        .map(
+          (item) => `
+        <div class="item-card">
+          <img class="item-img" src="${item.image_url || 'https://placehold.co/600x400/15171f/7c3aed?text=3D+PRINT+STUDIO'}" alt="${item.title}" />
+          <div class="item-body">
+            <h3 class="item-title">${item.title}</h3>
+            <p class="item-desc">${item.description || 'Изделие доступно к заказу через Telegram или Авито.'}</p>
+            <div class="item-meta">
+              <span class="qty-badge">В наличии: ${item.quantity ?? 1} шт.</span>
+              ${
+                isAdmin
+                  ? `<button class="btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteCatalogItem(${item.id})">Удалить</button>`
+                  : `<a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer" style="font-weight: 600;">Заказать →</a>`
+              }
+            </div>
+          </div>
+        </div>
+      `
+        )
+        .join('');
     }
 
-    sb.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN' && session?.user) {
-        await onUserSignedIn(session.user);
-      } else if (event === 'SIGNED_OUT') {
-        onUserSignedOut();
+    async function addCatalogItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('item-title').value.trim();
+      const image_url = document.getElementById('item-img').value.trim();
+      const quantity = parseInt(document.getElementById('item-qty').value || '1', 10);
+      const description = document.getElementById('item-desc').value.trim();
+
+      const { error } = await sb.from('items').insert({ title, image_url, quantity, description });
+      if (!error) {
+        e.target.reset();
+        await loadCatalog();
+      } else {
+        alert('Ошибка добавления: ' + error.message);
+      }
+    }
+
+    async function deleteCatalogItem(id) {
+      if (!confirm('Удалить это изделие из каталога?')) return;
+      await sb.from('items').delete().eq('id', id);
+      await loadCatalog();
+    }
+
+    async function loadVisits() {
+      const { data } = await sb.from('visits').select('*').order('visited_at', { ascending: false }).limit(500);
+      allVisits = data || [];
+      renderVisits(allVisits);
+    }
+
+    function filterVisits(mode) {
+      const now = new Date();
+      let filtered = allVisits;
+      if (mode === 'today') {
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        filtered = allVisits.filter((v) => new Date(v.visited_at) >= start);
+      } else if (mode === '7d') {
+        const start = new Date(now.getTime() - 7 * 86400000);
+        filtered = allVisits.filter((v) => new Date(v.visited_at) >= start);
+      } else if (mode === '30d') {
+        const start = new Date(now.getTime() - 30 * 86400000);
+        filtered = allVisits.filter((v) => new Date(v.visited_at) >= start);
+      } else if (mode === 'range') {
+        const fromVal = document.getElementById('date-from').value;
+        const toVal = document.getElementById('date-to').value;
+        filtered = allVisits.filter((v) => {
+          const d = new Date(v.visited_at);
+          if (fromVal && d < new Date(fromVal)) return false;
+          if (toVal && d > new Date(toVal + 'T23:59:59')) return false;
+          return true;
+        });
+      }
+      renderVisits(filtered);
+    }
+
+    function renderVisits(list) {
+      const summaryMap = {};
+      list.forEach((v) => {
+        const key = v.user_email || v.visitor_key || 'Гость';
+        if (!summaryMap[key]) {
+          summaryMap[key] = { num: v.user_num || '—', email: key, count: 0, last: v.visited_at };
+        }
+        summaryMap[key].count += 1;
+      });
+
+      document.getElementById('visits-summary-body').innerHTML = Object.values(summaryMap)
+        .map(
+          (row) => `
+        <tr>
+          <td>#${row.num}</td>
+          <td>${row.email}</td>
+          <td>${row.count}</td>
+          <td>${new Date(row.last).toLocaleString('ru-RU')}</td>
+        </tr>
+      `
+        )
+        .join('');
+
+      document.getElementById('visits-log-body').innerHTML = list
+        .map(
+          (v) => `
+        <tr>
+          <td>${new Date(v.visited_at).toLocaleString('ru-RU')}</td>
+          <td>#${v.user_num || '—'}</td>
+          <td>${v.user_email || 'Гость'}</td>
+          <td style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${v.device || '—'}</td>
+        </tr>
+      `
+        )
+        .join('');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.getElementById('tab-catalog').classList.toggle('hidden', tabName !== 'catalog');
+      document.getElementById('tab-profile').classList.toggle('hidden', tabName !== 'profile');
+      document.getElementById('tab-visits').classList.toggle('hidden', tabName !== 'visits');
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      document.getElementById('app-section').classList.add('hidden');
+      document.getElementById('header-user').classList.add('hidden');
+      document.getElementById('auth-section').classList.remove('hidden');
+    }
+
+    // Init Session Check
+    document.addEventListener('DOMContentLoaded', async () => {
+      generateCaptcha();
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        await onSignedIn(session.user);
       }
     });
-  });
-</script>
+  </script>
 </body>
 </html>
