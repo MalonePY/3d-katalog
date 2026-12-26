@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D PRINT STUDIO — Каталог 3D-изделий</title>
@@ -41,24 +42,33 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #0d0e12;
-      --surface: #15171f;
-      --surface-2: #1c1f2b;
-      --border: #282c3d;
-      --primary: #7c3aed;
-      --primary-hover: #6d28d9;
-      --primary-soft: rgba(124, 58, 237, 0.14);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --success: #10b981;
-      --tg: #24A1DE;
-      --tg-soft: rgba(36, 161, 222, 0.14);
-    }
-
-    * {
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --surface-2 { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --field { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --primary { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --primary-hover { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --g2 { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #000; }
+:root {
+  --bg:#110a21; --surface:#1b1131; --surface-2:#271945; --field:#140c27; --border:#3b2866;
+  --primary:#8b45f0; --primary-hover:#7630d6; --accent:#c9a8ff; --g2:#c13ddb; --text:#f5f1ff; --muted:#ab9fc9;
+  --rgb:139,69,240; --header:rgba(27,17,49,.85); --primary-soft:rgba(var(--rgb),.18);
+  --danger:#f87171; --danger-soft:rgba(239,68,68,.14); --tg-text:#7dd3fc; --tg-soft:rgba(36,161,222,.14); --ok:#34d399;
+  --grad:linear-gradient(135deg,var(--primary),var(--g2));
+  color-scheme:dark;
+  transition:--bg .6s,--surface .6s,--surface-2 .6s,--field .6s,--border .6s,--primary .6s,--primary-hover .6s,--accent .6s,--g2 .6s,--text .6s,--muted .6s;
+}
+:root[data-theme="light"] {
+  --bg:#eaf5ff; --surface:#ffffff; --surface-2:#dcedfd; --field:#f5faff; --border:#bddbf6;
+  --primary:#1677d9; --primary-hover:#0f62b8; --accent:#0b63b5; --g2:#0e86b8; --text:#0d2540; --muted:#4d6a88;
+  --rgb:22,119,217; --header:rgba(255,255,255,.85); --danger:#c62828; --tg-text:#0369a1; --ok:#047857;
+  color-scheme:light;
+}
+* {
       box-sizing: border-box;
     }
 
@@ -73,7 +83,7 @@
     }
 
     a {
-      color: #a78bfa;
+      color: var(--accent);
       text-decoration: none;
     }
     a:hover {
@@ -82,7 +92,7 @@
 
     /* Header */
     header {
-      background: rgba(21, 23, 31, 0.9);
+      background: var(--header);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 24px;
@@ -105,7 +115,7 @@
     }
 
     .brand-badge {
-      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      background: var(--grad);
       color: #fff;
       padding: 5px 10px;
       border-radius: 6px;
@@ -156,13 +166,13 @@
       border: 1px solid var(--border);
     }
     .btn-secondary:hover {
-      border-color: #4b5563;
-      background: #242838;
+      border-color: var(--primary);
+      background: var(--surface-2);
     }
 
     .btn-danger {
       background: var(--danger-soft);
-      color: #fca5a5;
+      color: var(--danger);
       border: 1px solid rgba(239, 68, 68, 0.35);
     }
     .btn-danger:hover {
@@ -171,7 +181,7 @@
 
     .btn-tg {
       background: var(--tg-soft);
-      color: #7dd3fc;
+      color: var(--tg-text);
       border: 1px solid rgba(36, 161, 222, 0.35);
       display: inline-flex;
       align-items: center;
@@ -191,7 +201,7 @@
 
     input, textarea, select {
       width: 100%;
-      background: #0f1117;
+      background: var(--field);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
@@ -238,7 +248,7 @@
     .nav-tab.active {
       color: #fff;
       border-bottom-color: var(--primary);
-      background: rgba(124, 58, 237, 0.08);
+      background: rgba(var(--rgb), 0.08);
     }
 
     /* Auth Box */
@@ -255,7 +265,7 @@
     .auth-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #0f1117;
+      background: var(--field);
       padding: 4px;
       border-radius: 10px;
       margin-bottom: 20px;
@@ -322,14 +332,14 @@
     }
     .item-card:hover {
       transform: translateY(-2px);
-      border-color: #3f4663;
+      border-color: var(--primary);
     }
 
     .item-img {
       width: 100%;
       height: 200px;
       object-fit: cover;
-      background: #0f1117;
+      background: var(--field);
       display: block;
     }
 
@@ -365,7 +375,7 @@
 
     .qty-badge {
       background: var(--primary-soft);
-      color: #c4b5fd;
+      color: var(--accent);
       padding: 4px 10px;
       border-radius: 999px;
       font-weight: 600;
@@ -396,7 +406,7 @@
     }
 
     .profile-card {
-      background: linear-gradient(180deg, #181b26 0%, #14161f 100%);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 28px;
@@ -412,7 +422,7 @@
       left: 0;
       right: 0;
       height: 4px;
-      background: linear-gradient(90deg, #7c3aed, #38bdf8);
+      background: var(--grad);
     }
 
     .profile-top {
@@ -434,14 +444,14 @@
       width: 56px;
       height: 56px;
       border-radius: 16px;
-      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      background: var(--grad);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 22px;
       font-weight: 800;
       color: #fff;
-      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+      box-shadow: 0 6px 16px rgba(var(--rgb), 0.35);
       flex-shrink: 0;
     }
 
@@ -459,8 +469,8 @@
       font-size: 12px;
       font-weight: 600;
       background: var(--primary-soft);
-      color: #c4b5fd;
-      border: 1px solid rgba(124, 58, 237, 0.3);
+      color: var(--accent);
+      border: 1px solid rgba(var(--rgb), 0.3);
     }
 
     .profile-stats-grid {
@@ -471,7 +481,7 @@
     }
 
     .stat-tile {
-      background: #0f1117;
+      background: var(--field);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
@@ -542,7 +552,7 @@
     }
 
     .faq-item {
-      background: #0f1117;
+      background: var(--field);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
@@ -550,7 +560,7 @@
     }
 
     .faq-item.open {
-      border-color: rgba(124, 58, 237, 0.55);
+      border-color: rgba(var(--rgb), 0.55);
     }
 
     .faq-question {
@@ -573,7 +583,7 @@
     }
 
     .faq-chevron {
-      color: #a78bfa;
+      color: var(--accent);
       font-size: 16px;
       transition: transform 0.22s ease;
       flex-shrink: 0;
@@ -588,7 +598,7 @@
       overflow: hidden;
       transition: max-height 0.25s ease, padding 0.25s ease;
       padding: 0 18px;
-      color: #d1d5db;
+      color: var(--text);
       font-size: 13.5px;
       line-height: 1.6;
     }
@@ -634,13 +644,13 @@
     th {
       color: var(--muted);
       font-weight: 600;
-      background: #12141c;
+      background: var(--surface-2);
     }
 
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      background: #11131a;
+      background: var(--surface);
       padding: 24px 20px;
       text-align: center;
       font-size: 12.5px;
@@ -653,7 +663,7 @@
       gap: 10px;
       background: var(--tg-soft);
       border: 1px solid rgba(36, 161, 222, 0.35);
-      color: #e0f2fe;
+      color: var(--text);
       padding: 9px 18px;
       border-radius: 999px;
       margin-bottom: 16px;
@@ -663,7 +673,7 @@
     }
 
     .footer-tg-banner a {
-      color: #38bdf8;
+      color: var(--tg-text);
       font-weight: 700;
     }
 
@@ -712,7 +722,7 @@
       overflow-y: auto;
       font-size: 13.5px;
       line-height: 1.6;
-      color: #d1d5db;
+      color: var(--text);
     }
 
     /* Cookie Banner */
@@ -723,8 +733,8 @@
       right: 16px;
       max-width: 780px;
       margin: 0 auto;
-      background: #191c26;
-      border: 1px solid rgba(124, 58, 237, 0.5);
+      background: var(--surface);
+      border: 1px solid rgba(var(--rgb), 0.5);
       border-radius: 12px;
       padding: 14px 18px;
       display: flex;
@@ -743,8 +753,24 @@
     .status-msg {
       font-size: 13px;
       margin-top: 10px;
-      color: #c4b5fd;
+      color: var(--accent);
     }
+
+body { background: radial-gradient(900px 500px at 50% -150px, rgba(var(--rgb),.28), transparent), var(--bg); }
+.btn-primary,.auth-switch button.active { background: var(--grad); color:#fff; }
+.btn-primary:hover { background: var(--grad); filter: brightness(1.12); }
+.nav-tab.active { color: var(--text); }
+.item-card { border-radius:20px; }
+.item-card:hover { box-shadow:0 14px 34px rgba(var(--rgb),.25); }
+.gallery { position:relative; }
+.track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.track::-webkit-scrollbar { display:none; }
+.track img { flex:0 0 100%; width:100%; height:240px; object-fit:cover; scroll-snap-align:start; background:var(--field); }
+.g-btn { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; padding:0; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; font-size:20px; }
+.g-count { position:absolute; right:10px; bottom:10px; padding:3px 9px; border-radius:99px; background:rgba(0,0,0,.55); color:#fff; font-size:12px; }
+.price { align-self:flex-start; margin-bottom:12px; padding:6px 14px 6px 22px; background:var(--grad); color:#fff; font-size:17px; font-weight:800; clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%); }
+button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { :root { transition:none; } }
   </style>
 </head>
 <body>
@@ -754,6 +780,7 @@
       <span class="brand-badge">3D PRINT STUDIO</span>
       <span>Каталог 3D-изделий</span>
     </div>
+    <button id="theme-btn" class="btn-secondary" style="margin-left:auto" onclick="toggleTheme()"></button>
     <div id="header-user" class="header-user hidden">
       <span id="header-user-label" class="user-pill">#1 · Гость</span>
       <button class="btn-secondary" onclick="logout()">Выйти</button>
@@ -831,9 +858,10 @@
           <form onsubmit="addCatalogItem(event)">
             <div class="admin-grid">
               <input type="text" id="item-title" placeholder="Название изделия" required />
-              <input type="url" id="item-img" placeholder="Ссылка на изображение (URL)" />
+              <input type="number" id="item-price" placeholder="Цена, ₽" min="0" required />
               <input type="number" id="item-qty" placeholder="Количество (шт.)" value="1" min="0" />
             </div>
+            <div class="form-group"><label for="item-files">Фотографии (можно выбрать сразу несколько)</label><input type="file" id="item-files" accept="image/*" multiple /></div>
             <div style="margin-bottom: 12px;">
               <textarea id="item-desc" rows="2" placeholder="Описание модели, размеры, особенности..."></textarea>
             </div>
@@ -870,7 +898,7 @@
               </div>
               <div class="stat-tile">
                 <div class="stat-label">Статус доступа</div>
-                <div class="stat-value" style="color: #34d399;">Активен (QR-каталог)</div>
+                <div class="stat-value" style="color: var(--ok);">Активен (QR-каталог)</div>
               </div>
             </div>
 
@@ -1042,7 +1070,7 @@
     // НАСТРОЙКИ SUPABASE (ВСТАВЬТЕ ВАШ ANON KEY)
     // ==========================================
     const SUPABASE_URL = 'https://pefgkzuaohawcyirrpah.supabase.co';
-    const SUPABASE_ANON_KEY = 'ВСТАВЬТЕ_СЮДА_ВАШ_ПОЛНЫЙ_ANON_PUBLIC_KEY';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlZmdrenVhb2hhd2N5aXJycGFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNzgwMTYsImV4cCI6MjExMzc1NDAxNn0.XoOcKwHMti4Av__GbyZe0iOsJ7vA0GXtpWLziDsoebI';
     const ADMIN_EMAIL = 'artemka130510@gmail.com';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -1059,6 +1087,21 @@
     let currentUser = null;
     let currentProfile = null;
     let allVisits = [];
+    let catalogItems = [];
+
+    // защита от вставки чужого HTML
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+    function showThemeLabel() {
+      document.getElementById('theme-btn').textContent = document.documentElement.dataset.theme === 'light' ? '🌙 Тёмная' : '☀️ Светлая';
+    }
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('theme', next);
+      showThemeLabel();
+    }
+    showThemeLabel();
 
     // FAQ Accordion Toggle
     function toggleFaq(btn) {
@@ -1212,10 +1255,9 @@
       let { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
       if (!prof) {
         const defaultName = user.user_metadata?.username || user.email.split('@')[0];
-        const role = user.email === ADMIN_EMAIL ? 'admin' : 'worker';
         const { data: inserted } = await sb
           .from('profiles')
-          .insert({ id: user.id, email: user.email, username: defaultName, role })
+          .insert({ id: user.id, email: user.email, username: defaultName })
           .select()
           .single();
         prof = inserted;
@@ -1277,48 +1319,92 @@
       }
 
       const isAdmin = currentUser?.email === ADMIN_EMAIL || currentProfile?.role === 'admin';
-      grid.innerHTML = items
-        .map(
-          (item) => `
+      catalogItems = items;
+      grid.innerHTML = items.map((item) => {
+        const photos = item.images?.length ? item.images : [item.image_url || 'https://placehold.co/600x400/1b1131/c9a8ff?text=3D+PRINT+STUDIO'];
+        const many = photos.length > 1;
+        return `
         <div class="item-card">
-          <img class="item-img" src="${item.image_url || 'https://placehold.co/600x400/15171f/7c3aed?text=3D+PRINT+STUDIO'}" alt="${item.title}" />
+          <div class="gallery">
+            <div class="track" onscroll="updateCount(this)">
+              ${photos.map((url) => `<img src="${esc(url)}" alt="${esc(item.title)}" loading="lazy" />`).join('')}
+            </div>
+            ${many ? `<button class="g-btn" style="left:8px" aria-label="Предыдущее фото" onclick="slide(this,-1)">‹</button>
+            <button class="g-btn" style="right:8px" aria-label="Следующее фото" onclick="slide(this,1)">›</button>
+            <span class="g-count">1 / ${photos.length}</span>` : ''}
+          </div>
           <div class="item-body">
-            <h3 class="item-title">${item.title}</h3>
-            <p class="item-desc">${item.description || 'Изделие доступно к заказу через Telegram или Авито.'}</p>
+            <h3 class="item-title">${esc(item.title)}</h3>
+            <p class="item-desc">${esc(item.description || 'Изделие доступно к заказу через Telegram или Авито.')}</p>
+            <div class="price">${item.price != null ? Number(item.price).toLocaleString('ru-RU') + ' ₽' : 'Цена по запросу'}</div>
             <div class="item-meta">
               <span class="qty-badge">В наличии: ${item.quantity ?? 1} шт.</span>
-              ${
-                isAdmin
-                  ? `<button class="btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteCatalogItem(${item.id})">Удалить</button>`
-                  : `<a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer" style="font-weight: 600;">Заказать →</a>`
-              }
+              ${isAdmin
+                ? `<button class="btn-danger" onclick="deleteCatalogItem(${item.id})">Удалить</button>`
+                : `<a href="https://t.me/MalonePy" target="_blank" rel="noopener noreferrer" style="font-weight:600">Заказать</a>`}
             </div>
           </div>
-        </div>
-      `
-        )
-        .join('');
+        </div>`;
+      }).join('');
+    }
+
+    function slide(btn, dir) {
+      const t = btn.parentElement.querySelector('.track');
+      const n = t.children.length;
+      const i = (Math.round(t.scrollLeft / t.clientWidth) + dir + n) % n;
+      t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' });
+    }
+
+    function updateCount(t) {
+      const c = t.parentElement.querySelector('.g-count');
+      if (c) c.textContent = `${Math.round(t.scrollLeft / t.clientWidth) + 1} / ${t.children.length}`;
     }
 
     async function addCatalogItem(e) {
       e.preventDefault();
-      const title = document.getElementById('item-title').value.trim();
-      const image_url = document.getElementById('item-img').value.trim();
-      const quantity = parseInt(document.getElementById('item-qty').value || '1', 10);
-      const description = document.getElementById('item-desc').value.trim();
-
-      const { error } = await sb.from('items').insert({ title, image_url, quantity, description });
-      if (!error) {
-        e.target.reset();
+      const form = e.target;
+      const btn = form.querySelector('[type="submit"]');
+      const val = (id) => document.getElementById(id).value.trim();
+      const bucket = sb.storage.from('item-images');
+      const paths = [];
+      const images = [];
+      btn.disabled = true;
+      btn.textContent = 'Загружаю...';
+      try {
+        for (const file of document.getElementById('item-files').files) {
+          const path = `${crypto.randomUUID()}.${file.name.split('.').pop().toLowerCase()}`;
+          const { error } = await bucket.upload(path, file);
+          if (error) throw error;
+          paths.push(path);
+          images.push(bucket.getPublicUrl(path).data.publicUrl);
+        }
+        const { error } = await sb.from('items').insert({
+          title: val('item-title'),
+          description: val('item-desc'),
+          price: Number(val('item-price')),
+          quantity: parseInt(val('item-qty') || '1', 10),
+          image_url: images[0] || null,
+          images
+        });
+        if (error) throw error;
+        form.reset();
         await loadCatalog();
-      } else {
+      } catch (error) {
+        if (paths.length) await bucket.remove(paths);
         alert('Ошибка добавления: ' + error.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Добавить в каталог';
       }
     }
 
     async function deleteCatalogItem(id) {
       if (!confirm('Удалить это изделие из каталога?')) return;
-      await sb.from('items').delete().eq('id', id);
+      const item = catalogItems.find((i) => i.id === id);
+      const { error } = await sb.from('items').delete().eq('id', id);
+      if (error) return alert('Ошибка удаления: ' + error.message);
+      const paths = (item?.images || []).map((u) => u.split('/item-images/')[1]).filter(Boolean);
+      if (paths.length) await sb.storage.from('item-images').remove(paths);
       await loadCatalog();
     }
 
@@ -1367,8 +1453,8 @@
         .map(
           (row) => `
         <tr>
-          <td>#${row.num}</td>
-          <td>${row.email}</td>
+          <td>#${esc(row.num)}</td>
+          <td>${esc(row.email)}</td>
           <td>${row.count}</td>
           <td>${new Date(row.last).toLocaleString('ru-RU')}</td>
         </tr>
@@ -1381,9 +1467,9 @@
           (v) => `
         <tr>
           <td>${new Date(v.visited_at).toLocaleString('ru-RU')}</td>
-          <td>#${v.user_num || '—'}</td>
-          <td>${v.user_email || 'Гость'}</td>
-          <td style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${v.device || '—'}</td>
+          <td>#${esc(v.user_num || '—')}</td>
+          <td>${esc(v.user_email || 'Гость')}</td>
+          <td style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(v.device || '—')}</td>
         </tr>
       `
         )
